@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 2 Week of Dec 7 · Homework 2: Systems in Real-World Problems · IEP</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233050b8'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='16' cy='7.5' r='2.3'/%3E%3Ccircle cx='12.8' cy='11.8' r='2.5'/%3E%3Ccircle cx='19.2' cy='11.8' r='2.5'/%3E%3Ccircle cx='16' cy='14.6' r='2.6'/%3E%3Ccircle cx='11.8' cy='17.6' r='2.7'/%3E%3Ccircle cx='20.2' cy='17.6' r='2.7'/%3E%3C/g%3E%3Crect x='15.2' y='20.5' width='1.6' height='6.5' rx='.8' fill='%239fd18b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="../mc.css">
+<div class="wrap big">
+  <p class="eyebrow">Module 3 · Topic 2 · Week of Dec 7 · Homework · IEP Version</p>
+  <h1>Systems in Real-World Problems</h1>
+  <p class="muted">Homework: work each question on paper first, then pick your answer. You see right away if it is correct and how to solve it. Your score goes to your teacher when you finish all 8.</p>
+  <div class="card ref"><p>Each question has 3 choices. Use the reminders below, and press <b>Read aloud</b> to hear a question.</p><p><b>Linear combinations:</b> make one variable's coefficients opposites, then add the equations.</p><p><b>Multiply every term</b>, including the number on the right side.</p><p><b>Fractions:</b> multiply by the LCD first. Variable alone? Substitution is faster.</p></div>
+  <ol id="questions"></ol>
+  <div class="bar">
+    <p id="result" class="card" hidden></p>
+    <button id="reset" class="ghost">Start over</button>
+  </div>
+</div>
+<script>
+window.MC = { mode: "homework", questions: [
+  {"q": "A snack stand sold 40 bags: chips for $1 and cookies for $2. It made $65. How many bags of cookies did it sell?", "choices": ["25", "15", "20", "32.5"], "why": "[[c + k = 40]], [[c + 2k = 65]]: subtract, [[k = 25]]."},
+  {"q": "Which method is fastest for [[y = 3x − 2]] and [[4x + 2y = 16]]?", "choices": ["Substitution, because [[y]] is already alone", "Linear combinations, because the [[x]]-terms are opposites", "Graphing, because both are in standard form", "None: the system has no solution"], "why": "[[y]] is already alone in the first equation.", "letters": "FGHJ"},
+  {"q": "Solve: [[y = 3x − 2]] and [[4x + 2y = 16]].", "choices": ["[[(2, 4)]]", "[[(4, 2)]]", "[[(2, −4)]]", "[[(3, 7)]]"], "why": "[[4x + 2(3x − 2) = 16]] → [[10x = 20]], [[x = 2]], [[y = 4]]."},
+  {"q": "A jar has 20 dimes and quarters worth $3.20. How many quarters are there?", "choices": ["8", "12", "10", "16"], "why": "[[d + q = 20]], [[10d + 25q = 320]] → [[15q = 120]], [[q = 8]].", "letters": "FGHJ"},
+  {"q": "Plan A costs $30 plus $0.10 a minute. Plan B costs $20 plus $0.15 a minute. After how many minutes do they cost the same?", "choices": ["200 minutes", "100 minutes", "50 minutes", "2,000 minutes"], "why": "[[30 + 0.1m = 20 + 0.15m]] → [[10 = 0.05m]] → [[m = 200]]."},
+  {"q": "Making shirts costs $500 plus $3 per shirt. Each shirt sells for $8. How many shirts must be sold to break even?", "choices": ["100 shirts", "63 shirts", "167 shirts", "45 shirts"], "why": "[[8x = 500 + 3x]] → [[5x = 500]] → [[x = 100]].", "letters": "FGHJ"},
+  {"q": "Solve: [[6x + 5y = 7]] and [[4x − 3y = 11]].", "choices": ["[[(2, −1)]]", "[[(−1, 2)]]", "[[(2, 1)]]", "[[(−2, 1)]]"], "why": "× 2 and × (−3): [[12x + 10y = 14]], [[−12x + 9y = −33]]; add: [[19y = −19]], [[y = −1]], [[x = 2]]."},
+  {"q": "A 10-pound trail mix uses nuts at $6 a pound and raisins at $2 a pound. It costs $44. How many pounds of nuts are in it?", "choices": ["6", "4", "5", "7.3"], "why": "[[n + r = 10]], [[6n + 2r = 44]] → [[4n = 24]], [[n = 6]].", "letters": "FGHJ"},
+] };
+window.MC.accom = {"readAloud": true, "choices": 3, "add": [{"extra": "<p class=\"formula\" style=\"margin:8px 0 2px;padding:6px 12px;border-left:4px solid #2f6fdd;background:rgba(47,111,221,.08);border-radius:4px\"><b>Formula:</b> one equation for bags, one for money</p>", "why": "Here is how:<br><b>1.</b> [[c + k = 40]], [[c + 2k = 65]].<br><b>2.</b> Subtract: [[k = 25]].<br><b>3.</b> [[c = 15]]."}, {"extra": "<p class=\"formula\" style=\"margin:8px 0 2px;padding:6px 12px;border-left:4px solid #2f6fdd;background:rgba(47,111,221,.08);border-radius:4px\"><b>Formula:</b> variable alone? use substitution</p>", "why": "Here is how:<br><b>1.</b> Look for a variable already alone.<br><b>2.</b> [[y = 3x − 2]]: substitute it."}, {"extra": "<p class=\"formula\" style=\"margin:8px 0 2px;padding:6px 12px;border-left:4px solid #2f6fdd;background:rgba(47,111,221,.08);border-radius:4px\"><b>Formula:</b> replace <span class=\"mt\"><i>y</i></span> with <span class=\"mt\">3<i>x</i> − 2</span></p>", "why": "Here is how:<br><b>1.</b> [[4x + 6x − 4 = 16]].<br><b>2.</b> [[10x = 20]], [[x = 2]].<br><b>3.</b> [[y = 3(2) − 2 = 4]]."}, {"extra": "<p class=\"formula\" style=\"margin:8px 0 2px;padding:6px 12px;border-left:4px solid #2f6fdd;background:rgba(47,111,221,.08);border-radius:4px\"><b>Formula:</b> count equation and value equation (in cents)</p>", "why": "Here is how:<br><b>1.</b> [[d = 20 − q]].<br><b>2.</b> [[10(20 − q) + 25q = 320]].<br><b>3.</b> [[15q = 120]], [[q = 8]]."}, {"extra": "<p class=\"formula\" style=\"margin:8px 0 2px;padding:6px 12px;border-left:4px solid #2f6fdd;background:rgba(47,111,221,.08);border-radius:4px\"><b>Formula:</b> set the two costs equal</p>", "why": "Here is how:<br><b>1.</b> [[30 + 0.1m = 20 + 0.15m]].<br><b>2.</b> [[10 = 0.05m]].<br><b>3.</b> [[m = 200]]."}, {"extra": "<p class=\"formula\" style=\"margin:8px 0 2px;padding:6px 12px;border-left:4px solid #2f6fdd;background:rgba(47,111,221,.08);border-radius:4px\"><b>Formula:</b> break even: income = cost</p>", "why": "Here is how:<br><b>1.</b> Income [[8x]], cost [[500 + 3x]].<br><b>2.</b> [[8x = 500 + 3x]].<br><b>3.</b> [[5x = 500]], [[x = 100]]."}, {"extra": "<p class=\"formula\" style=\"margin:8px 0 2px;padding:6px 12px;border-left:4px solid #2f6fdd;background:rgba(47,111,221,.08);border-radius:4px\"><b>Formula:</b> multiply both equations to make opposites</p>", "why": "Here is how:<br><b>1.</b> [[12x + 10y = 14]], [[−12x + 9y = −33]].<br><b>2.</b> Add: [[19y = −19]], [[y = −1]].<br><b>3.</b> [[6x − 5 = 7]], [[x = 2]]."}, {"extra": "<p class=\"formula\" style=\"margin:8px 0 2px;padding:6px 12px;border-left:4px solid #2f6fdd;background:rgba(47,111,221,.08);border-radius:4px\"><b>Formula:</b> pounds equation and cost equation</p>", "why": "Here is how:<br><b>1.</b> [[r = 10 − n]].<br><b>2.</b> [[6n + 2(10 − n) = 44]].<br><b>3.</b> [[4n = 24]], [[n = 6]]."}]};
+</script>
+<script src="../mc.js"></script>

@@ -19,11 +19,14 @@
   tr.pick{cursor:pointer} tr.pick:hover td{background:var(--soft)}
   h2{margin:28px 0 0;font-size:22px}
   #msg:empty{display:none}
+  .tabs{display:flex;gap:6px;margin-top:16px} .tabs button[aria-pressed="false"]{background:none;color:var(--point)}
+  .row label.w{display:flex;flex-direction:column;font-size:14px;color:var(--muted)} .row label.w input{width:5em}
+  td.miss{color:var(--bad);font-weight:600}
 </style>
 <div class="wrap">
   <a class="home" href="teacher.html">← Home</a>
   <p class="eyebrow">Algebra I · Teacher</p>
-  <h1>Student Scores</h1>
+  <h1>Student Scores &amp; Gradebook</h1>
   <p class="muted">Bell work, exit tickets, homework and reviews done online. Students type their first name, last initial and period; every try is saved, so retakes show up as more attempts. Names show the first name only, plus the last initial when two students in a period share a first name.</p>
   <form class="row" id="login">
     <label class="name" style="margin:0">Teacher password <input id="pw" type="password" autocomplete="current-password"></label>
@@ -31,9 +34,19 @@
   </form>
   <p id="msg" class="card" style="margin-top:16px"></p>
   <div id="view" hidden>
+    <div class="tabs"><button type="button" id="tabGrades" aria-pressed="true">Gradebook</button><button type="button" id="tabTasks" aria-pressed="false">By assignment</button></div>
+    <div class="row" id="gbOpts">
+      <label class="w">From <input id="from" type="date" style="width:auto"></label>
+      <label class="w">To <input id="to" type="date" style="width:auto"></label>
+      <label class="w">Bell work % <input id="wB" type="number" min="0" value="33"></label>
+      <label class="w">Exit tickets % <input id="wE" type="number" min="0" value="33"></label>
+      <label class="w">Homework % <input id="wH" type="number" min="0" value="34"></label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="zero" checked> Count missing work as 0</label>
+    </div>
     <div class="row">
       <select id="period" aria-label="Period"><option value="">All periods</option></select>
       <select id="task" aria-label="Assignment"><option value="">All assignments</option></select>
+      <select id="cat" aria-label="Kind"><option value="">All kinds</option><option value="B">Bell work</option><option value="E">Exit tickets</option><option value="H">Homework</option></select>
       <input id="find" type="search" placeholder="Find a student" aria-label="Find a student">
       <button type="button" id="refresh" class="ghost">Refresh</button>
       <button type="button" id="csv" class="ghost">Download CSV</button>
@@ -60,7 +73,8 @@ function names(rows) {
   for (const r of rows) {
     r.key = `${r.p}|${r.f.toLowerCase()}|${r.i}`;
     r.who = firsts[r.p + "|" + r.f.toLowerCase()].size > 1 ? `${r.f} ${r.i}.` : r.f;
-    r.task = r.ti || r.pg;
+    r.task = (r.ti || r.pg).replace(/ · (IEP|Section 504)$/, "");  // one assignment across General / IEP / 504
+    r.cat = /bellwork/i.test(r.pg) ? "B" : /exit/i.test(r.pg) ? "E" : /homework|at-home/i.test(r.pg) ? "H" : "";
   }
   return rows;
 }
@@ -89,11 +103,62 @@ async function load() {
 const group = (rows, k) => rows.reduce((m, r) => ((m[r[k]] ??= []).push(r), m), {});
 const best = rs => rs.reduce((a, b) => pct(b) > pct(a) ? b : a);
 
+let tab = "grades";
+const CATS = { B: "Bell work", E: "Exit tickets", H: "Homework" };
+const day = t => t.slice(0, 10);  // ponytail: UTC date, so an evening try can count as the next day; widen To if that matters
+
+// Gradebook: best try per assignment; each kind averaged over the assignments given to that period (anything someone in the period did).
+function gradebook(rows) {
+  const zero = $("zero").checked, w = { B: +$("wB").value || 0, E: +$("wE").value || 0, H: +$("wH").value || 0 };
+  const out = [];
+  for (const [per, prs] of Object.entries(group(rows.filter(r => r.cat), "p"))) {
+    const given = {}; for (const r of prs) (given[r.cat] ??= new Set()).add(r.task);
+    for (const rs of Object.values(group(prs, "key"))) {
+      const bestBy = {}; for (const r of rs) if (!bestBy[r.task] || pct(r) > pct(bestBy[r.task])) bestBy[r.task] = r;
+      const avg = {}, missing = [];
+      for (const c of Object.keys(CATS)) {
+        const tasks = [...(given[c] || [])];
+        tasks.filter(t => !bestBy[t]).forEach(t => missing.push(t));
+        const list = zero ? tasks : tasks.filter(t => bestBy[t]);
+        avg[c] = list.length ? Math.round(list.reduce((s, t) => s + (bestBy[t] ? pct(bestBy[t]) : 0), 0) / list.length) : null;
+      }
+      const used = Object.keys(CATS).filter(c => avg[c] !== null && w[c] > 0), tw = used.reduce((s, c) => s + w[c], 0);
+      out.push({ who: rs[0].who, p: per, key: rs[0].key, avg, missing, bestBy,
+        total: tw ? Math.round(used.reduce((s, c) => s + avg[c] * w[c], 0) / tw) : null });
+    }
+  }
+  return out.sort((a, b) => a.p.localeCompare(b.p) || a.who.localeCompare(b.who));
+}
+
 function show() {
-  const p = $("period").value, task = $("task").value, q = $("find").value.trim().toLowerCase();
-  const rows = all.filter(r => (!p || r.p === p) && (!task || r.task === task) && (!q || r.who.toLowerCase().includes(q)));
+  const p = $("period").value, task = $("task").value, q = $("find").value.trim().toLowerCase(), cat = $("cat").value;
+  const from = $("from").value, to = $("to").value;
+  $("gbOpts").hidden = tab === "tasks"; $("task").hidden = tab !== "tasks";
+  const rows = all.filter(r => (!p || r.p === p) && (!cat || r.cat === cat) && (!from || day(r.t) >= from) && (!to || day(r.t) <= to));
+  if (tab === "grades") {
+    const gb = gradebook(rows).filter(s => !q || s.who.toLowerCase().includes(q));
+    const cell = v => v === null ? '<td class="n muted">–</td>' : `<td class="n ${band(v)}">${v}%</td>`;
+    $("h1").textContent = "Gradebook";
+    $("hint").textContent = "Best try on each bell work, exit ticket and homework, averaged by kind, then weighted. Click a student to see every assignment. Use From and To for a grading period.";
+    $("t1").innerHTML = "<thead><tr><th>Student</th><th>Period</th><th>Bell work</th><th>Exit tickets</th><th>Homework</th><th>Average</th><th>Missing</th></tr></thead><tbody>"
+      + (gb.map(s => `<tr class="pick" data-key="${esc(s.key)}"><td><b>${esc(s.who)}</b></td><td>${esc(s.p)}</td>${cell(s.avg.B)}${cell(s.avg.E)}${cell(s.avg.H)}
+          ${s.total === null ? "<td>–</td>" : `<td class="n ${band(s.total)}"><b>${s.total}%</b></td>`}<td class="n${s.missing.length ? " miss" : ""}" title="${esc(s.missing.join("\n"))}">${s.missing.length}</td></tr>`).join("")
+        || '<tr><td colspan="7">No scores match.</td></tr>') + "</tbody>";
+    return;
+  }
+  if (tab === "student") {  // one student's assignments, same numbers as the gradebook
+    const s = gradebook(rows).find(s => s.key === $("t1").dataset.key);
+    if (!s) { tab = "grades"; return show(); }
+    $("h1").textContent = `${s.who} · period ${s.p} · average ${s.total ?? "–"}%`;
+    $("hint").innerHTML = '<a href="#" id="back">← Back to the gradebook</a>';
+    const done = Object.values(s.bestBy).sort((a, b) => b.t.localeCompare(a.t));
+    $("t1").innerHTML = "<thead><tr><th>Assignment</th><th>Kind</th><th>Best</th><th>Missed on best try</th><th>Date</th></tr></thead><tbody>"
+      + done.map(r => `<tr><td>${esc(r.task)}</td><td>${CATS[r.cat]}</td><td class="n ${band(pct(r))}">${r.s}/${r.n} · ${pct(r)}%</td><td>${r.m.map(n => "Q" + n).join(", ") || "none"}</td><td>${when(r.t)}</td></tr>`).join("")
+      + s.missing.map(t => `<tr><td>${esc(t)}</td><td></td><td class="miss">missing</td><td></td><td></td></tr>`).join("") + "</tbody>";
+    return;
+  }
   if (task) {  // one assignment: each student's best and latest try
-    const by = Object.values(group(rows, "key"));
+    const by = Object.values(group(rows.filter(r => r.task === task && (!q || r.who.toLowerCase().includes(q))), "key"));
     const bests = by.map(best), avg = bests.length ? Math.round(bests.reduce((t, r) => t + pct(r), 0) / bests.length) : 0;
     const miss = {}; bests.forEach(r => r.m.forEach(n => miss[n] = (miss[n] || 0) + 1));
     const top = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, c]) => `Q${n} (${c} missed)`).join(" · ");
@@ -105,7 +170,7 @@ function show() {
           <td class="n">${l.s}/${l.n} · ${pct(l)}%</td><td class="n">${rs.length}</td><td>${b.m.map(n => "Q" + n).join(", ") || "none"}</td><td>${when(l.t)}</td></tr>`; }).join("")
         || '<tr><td colspan="7">No scores match.</td></tr>') + "</tbody>";
   } else {  // every assignment: a summary row; click one to see its students
-    const by = group(rows, "task");
+    const by = group(rows.filter(r => !q || r.who.toLowerCase().includes(q)), "task");
     $("h1").textContent = "By assignment";
     $("hint").textContent = "Click an assignment to see each student's best score, tries and missed questions.";
     $("t1").innerHTML = "<thead><tr><th>Assignment</th><th>Students</th><th>Average best</th><th>Tries</th><th>Last try</th></tr></thead><tbody>"
@@ -118,6 +183,7 @@ function show() {
 }
 
 function csv() {
+  if (tab !== "tasks") return csvGrades();
   const cell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const head = ["Submitted", "Student", "Period", "Assignment", "Page", "Score", "Total", "Percent", "Missed questions"];
   const lines = all.map(r => [new Date(r.t).toLocaleString(), r.who, r.p, r.task, r.pg, r.s, r.n, pct(r), r.m.map(n => "Q" + n).join(" ")].map(cell).join(","));
@@ -126,11 +192,26 @@ function csv() {
   URL.revokeObjectURL(url);
 }
 
+function csvGrades() {
+  const cell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const p = $("period").value, from = $("from").value, to = $("to").value;
+  const gb = gradebook(all.filter(r => (!p || r.p === p) && (!from || day(r.t) >= from) && (!to || day(r.t) <= to)));
+  const lines = gb.map(s => [s.who, s.p, s.avg.B, s.avg.E, s.avg.H, s.total, s.missing.length, s.missing.join("; ")].map(cell).join(","));
+  const url = URL.createObjectURL(new Blob([["Student,Period,Bell work %,Exit tickets %,Homework %,Average %,Missing,Missing work", ...lines].join("\r\n")], { type: "text/csv" }));
+  Object.assign(document.createElement("a"), { href: url, download: "algebra1-gradebook.csv" }).click();
+  URL.revokeObjectURL(url);
+}
+const setTab = t => { tab = t; $("tabGrades").setAttribute("aria-pressed", t !== "tasks"); $("tabTasks").setAttribute("aria-pressed", t === "tasks"); show(); };
+$("tabGrades").onclick = () => setTab("grades");
+$("tabTasks").onclick = () => setTab("tasks");
+["cat", "from", "to", "wB", "wE", "wH", "zero"].forEach(id => $(id).oninput = show);
+$("hint").onclick = e => { if (e.target.id === "back") { e.preventDefault(); setTab("grades"); } };
 $("login").onsubmit = e => { e.preventDefault(); load(); };
 $("refresh").onclick = load;
 $("csv").onclick = csv;
 ["period", "task"].forEach(id => $(id).onchange = show);
 $("find").oninput = show;
-$("t1").onclick = e => { const tr = e.target.closest("tr.pick"); if (tr) { $("task").value = tr.dataset.task; show(); } };
+$("t1").onclick = e => { const tr = e.target.closest("tr.pick"); if (!tr) return;
+  if (tr.dataset.key) { $("t1").dataset.key = tr.dataset.key; tab = "student"; show(); } else { $("task").value = tr.dataset.task; show(); } };
 if (($("pw").value = store.get())) load();
 </script>

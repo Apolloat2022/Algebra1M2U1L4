@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 2 Week of Jan 4 · Homework 1: Graphing Linear Inequalities</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233050b8'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='16' cy='7.5' r='2.3'/%3E%3Ccircle cx='12.8' cy='11.8' r='2.5'/%3E%3Ccircle cx='19.2' cy='11.8' r='2.5'/%3E%3Ccircle cx='16' cy='14.6' r='2.6'/%3E%3Ccircle cx='11.8' cy='17.6' r='2.7'/%3E%3Ccircle cx='20.2' cy='17.6' r='2.7'/%3E%3C/g%3E%3Crect x='15.2' y='20.5' width='1.6' height='6.5' rx='.8' fill='%239fd18b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="../mc.css">
+<div class="wrap">
+  <p class="eyebrow">Module 3 · Topic 2 · Week of Jan 4 · Homework</p>
+  <h1>Graphing Linear Inequalities</h1>
+  <p class="muted">Homework: work each question on paper first, then pick your answer. You see right away if it is correct and how to solve it. Your score goes to your teacher when you finish all 8.</p>
+  <ol id="questions"></ol>
+  <div class="bar">
+    <p id="result" class="card" hidden></p>
+    <button id="reset" class="ghost">Start over</button>
+  </div>
+</div>
+<script>
+window.MC = { mode: "homework", questions: [
+  {"q": "What kind of boundary line does [[y ≥ 2x − 1]] have?", "choices": ["solid, because of ≥", "dashed, because of ≥", "solid, because the slope is 2", "dashed, because the [[y]]-intercept is −1"], "why": "≥ and ≤ include the line: solid."},
+  {"q": "Is [[(1, 3)]] a solution of [[y > 2x + 1]]?", "choices": ["No, because [[3 > 3]] is false", "Yes, because [[3 = 3]]", "Yes, because [[3 > 1]]", "No, because [[3 < 1]]"], "why": "[[2(1) + 1 = 3]], and [[3 > 3]] is false.", "letters": "FGHJ"},
+  {"q": "Which point is a solution of [[y < −x + 4]]?", "choices": ["[[(0, 0)]]", "[[(3, 2)]]", "[[(4, 1)]]", "[[(2, 5)]]"], "why": "[[0 < 0 + 4]]: true."},
+  {"q": "You graph [[2x + y ≤ 6]]. Which side do you shade?", "choices": ["the side with [[(0, 0)]] (below the line)", "the side without [[(0, 0)]] (above the line)", "only the line", "nothing: no solutions"], "why": "Test [[(0, 0)]]: [[0 ≤ 6]] is true, so shade its side.", "letters": "FGHJ"},
+  {"q": "A team needs at least 15 points from 2-point shots [[x]] and 3-point shots [[y]]. Which inequality models this?", "choices": ["[[2x + 3y ≥ 15]]", "[[2x + 3y ≤ 15]]", "[[2x + 3y > 15]]", "[[3x + 2y ≥ 15]]"], "why": "at least → ≥; 2 points each [[x]], 3 each [[y]]."},
+  {"q": "A dashed line goes through [[(0, −1)]] and [[(2, 3)]]. The side above it is shaded. Which inequality is graphed?", "choices": ["[[y > 2x − 1]]", "[[y ≥ 2x − 1]]", "[[y < 2x − 1]]", "[[y > ½x − 1]]"], "why": "Slope [[4/2 = 2]], [[y]]-intercept −1; dashed and above → &gt;.", "letters": "FGHJ"},
+  {"q": "Solve [[3x − y < 6]] for [[y]].", "choices": ["[[y > 3x − 6]]", "[[y < 3x − 6]]", "[[y > −3x + 6]]", "[[y < −3x − 6]]"], "why": "[[−y < −3x + 6]]; divide by −1 and flip: [[y > 3x − 6]]."},
+  {"q": "Movies cost $8 and snacks cost $4. Jo can spend at most $40: [[8m + 4s ≤ 40]]. Can Jo buy 3 movies and 4 snacks?", "choices": ["Yes, because [[40 ≤ 40]]", "No, because [[40 < 40]] is false", "No, because [[44 > 40]]", "Yes, because [[28 ≤ 40]]"], "why": "[[8(3) + 4(4) = 40]], and [[40 ≤ 40]] is true.", "letters": "FGHJ"},
+] };
+</script>
+<script src="../mc.js"></script>
