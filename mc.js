@@ -16,6 +16,38 @@
   const submit = document.getElementById("submit");
   const math = s => s.replace(/\[\[(.+?)\]\]/g, (_, m) =>
     `<span class="mt">${m.replace(/[A-Za-z]/g, "<i>$&</i>")}</span>`);
+  // Sign-in box (first name, last initial, period, remembered on this device); a finished attempt goes to /api/scores.
+  const mem = { get(k) { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+  document.querySelector("label.name")?.remove();
+  list.insertAdjacentHTML("beforebegin", `<div class="card who"><b>Your name and class period</b> <span class="muted">(your score goes to your teacher)</span>
+    <div class="whorow"><label class="name">First name <input id="first" autocomplete="given-name" maxlength="24"></label>
+    <label class="name">Last initial <input id="initial" maxlength="1"></label>
+    <label class="name">Period <select id="period"><option value="">Pick</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option>${n}</option>`).join("")}</select></label></div></div>`);
+  const who = ["first", "initial", "period"].map(id => document.getElementById(id));
+  who.forEach(el => { el.value = mem.get("mc-" + el.id); el.addEventListener("change", () => mem.set("mc-" + el.id, el.value.trim())); });
+  result.insertAdjacentHTML("afterend", '<p id="saved" class="card" hidden></p>');
+  const saved = document.getElementById("saved");
+  let attempt = null;  // {score, total, missed} once finished; null while working
+  async function send() {
+    const [first, initial, period] = who.map(el => el.value.trim());
+    const again = ' <button type="button" class="ghost" id="resend">Send score</button>';
+    saved.hidden = false;
+    if (!first || !initial || !period) { saved.innerHTML = "Type your first name, last initial and period at the top, then press" + again; return; }
+    saved.textContent = "Sending your score…";
+    try {
+      const r = await fetch("/api/scores", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ first, initial, period, page: location.pathname, title: document.title, ...attempt }) });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+      saved.innerHTML = `<b class="ok">✓ Score sent to your teacher</b> (${first} ${initial}., period ${period}). Want a better score? Press <b>Start over</b> and try again.`;
+    } catch (e) { saved.innerHTML = `Your score did not send (${e.message}). Check your internet, then press` + again; }
+  }
+  saved.addEventListener("click", e => { if (e.target.id === "resend") send(); });
+  function finish() {
+    const fs = [...list.querySelectorAll("fieldset")];
+    const missed = fs.map((f, n) => f.querySelector("input:checked[value='0']") ? 0 : n + 1).filter(Boolean);
+    attempt = { score: fs.length - missed.length, total: fs.length, missed };
+    send();
+  }
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   function render() {
@@ -27,7 +59,7 @@
           <span class="letter">${(item.letters || "ABCD")[k]}</span><span>${math(item.choices[c])}</span></label>`).join("")}
         <p class="why" hidden></p></fieldset>${accom.readAloud ? '<button type="button" class="ghost say">Read aloud</button>' : ""}</li>`;
     }).join("");
-    result.hidden = true;
+    result.hidden = true; saved.hidden = true; attempt = null;
     if (submit) submit.disabled = true;
     update();
   }
@@ -55,6 +87,7 @@
       result.innerHTML = done < total
         ? `${done} of ${total} answered · ${right} correct`
         : `Finished: <b>${right} of ${total}</b> correct (${Math.round(100 * right / total)}%).`;
+      if (done === total && !attempt) finish();
     } else {
       submit.disabled = done < total;
       submit.textContent = done < total ? `Submit (${done} of ${total} answered)` : "Submit quiz";
@@ -77,11 +110,12 @@
 
   if (submit) submit.addEventListener("click", () => {
     const right = [...list.querySelectorAll("fieldset")].filter(grade).length;
-    const name = document.getElementById("name").value.trim();
+    const name = who.slice(0, 2).map(el => el.value.trim()).join(" ");
     submit.disabled = true;
-    result.innerHTML = `${name ? `<b>${name.replace(/[<>&]/g, "")}</b> · ` : ""}Score: <b>${right} of ${questions.length}</b> (${Math.round(100 * right / questions.length)}%) · ${new Date().toLocaleString()}`;
+    result.innerHTML = `${name.trim() ? `<b>${name.replace(/[<>&]/g, "")}.</b> · ` : ""}Score: <b>${right} of ${questions.length}</b> (${Math.round(100 * right / questions.length)}%) · ${new Date().toLocaleString()}`;
     result.hidden = false;
     result.scrollIntoView({ behavior: "smooth", block: "center" });
+    finish();
   });
 
   document.getElementById("reset").addEventListener("click", () => { render(); window.scrollTo(0, 0); });

@@ -64,3 +64,6 @@ button.say{margin-top:12px;padding:6px 14px;font-size:15px}
   background:var(--card);color:var(--point);font-size:15px;font-weight:600;text-decoration:none}
 .home:hover{background:var(--soft);text-decoration:none}
 @media print{.home{display:none}}
+.who{margin-top:16px} .whorow{display:flex;flex-wrap:wrap;gap:0 14px} .whorow label.name{margin-top:10px} .whorow #initial{width:3em}
+.whorow select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+#saved[hidden]{display:none} #saved b.ok{color:var(--ans)}

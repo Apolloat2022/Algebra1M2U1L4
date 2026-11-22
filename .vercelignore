@@ -14,3 +14,5 @@ graft/
 !**/REVIEW/T2-Review*.pdf
 !Game Plan/Algebra-I-Game-Plan*.pdf
 !**/ANCHOR CHARTS/*.pdf
+scripts/
+!Semester Exam Review/*.pdf

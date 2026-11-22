@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Student Scores</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233050b8'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='16' cy='7.5' r='2.3'/%3E%3Ccircle cx='12.8' cy='11.8' r='2.5'/%3E%3Ccircle cx='19.2' cy='11.8' r='2.5'/%3E%3Ccircle cx='16' cy='14.6' r='2.6'/%3E%3Ccircle cx='11.8' cy='17.6' r='2.7'/%3E%3Ccircle cx='20.2' cy='17.6' r='2.7'/%3E%3C/g%3E%3Crect x='15.2' y='20.5' width='1.6' height='6.5' rx='.8' fill='%239fd18b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="mc.css">
+<style>
+  .wrap{max-width:1100px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:16px}
+  .row input,.row select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);max-width:100%}
+  .scroll{overflow-x:auto;margin-top:16px}
+  table{border-collapse:collapse;width:100%;background:var(--card);font-size:16px}
+  th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:600;white-space:nowrap}
+  td.n{text-align:right;white-space:nowrap}
+  .hi{background:var(--ans-bg)} .lo{background:var(--bad-bg)}
+  tr.pick{cursor:pointer} tr.pick:hover td{background:var(--soft)}
+  h2{margin:28px 0 0;font-size:22px}
+  #msg:empty{display:none}
+</style>
+<div class="wrap">
+  <a class="home" href="teacher.html">← Home</a>
+  <p class="eyebrow">Algebra I · Teacher</p>
+  <h1>Student Scores</h1>
+  <p class="muted">Bell work, exit tickets, homework and reviews done online. Students type their first name, last initial and period; every try is saved, so retakes show up as more attempts. Names show the first name only, plus the last initial when two students in a period share a first name.</p>
+  <form class="row" id="login">
+    <label class="name" style="margin:0">Teacher password <input id="pw" type="password" autocomplete="current-password"></label>
+    <button>Show scores</button>
+  </form>
+  <p id="msg" class="card" style="margin-top:16px"></p>
+  <div id="view" hidden>
+    <div class="row">
+      <select id="period" aria-label="Period"><option value="">All periods</option></select>
+      <select id="task" aria-label="Assignment"><option value="">All assignments</option></select>
+      <input id="find" type="search" placeholder="Find a student" aria-label="Find a student">
+      <button type="button" id="refresh" class="ghost">Refresh</button>
+      <button type="button" id="csv" class="ghost">Download CSV</button>
+    </div>
+    <h2 id="h1"></h2>
+    <p class="muted" id="hint"></p>
+    <div class="scroll"><table id="t1"></table></div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const when = t => new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const pct = r => Math.round(100 * r.s / r.n);
+const band = p => p >= 80 ? "hi" : p < 60 ? "lo" : "";
+const store = { get() { try { return sessionStorage.getItem("scoresPw") || ""; } catch { return ""; } },
+                set(v) { try { sessionStorage.setItem("scoresPw", v); } catch {} } };
+let all = [];
+
+// Display name: first name; add the last initial only when another student in the same period has that first name.
+function names(rows) {
+  const firsts = {};
+  for (const r of rows) (firsts[r.p + "|" + r.f.toLowerCase()] ??= new Set()).add(r.i);
+  for (const r of rows) {
+    r.key = `${r.p}|${r.f.toLowerCase()}|${r.i}`;
+    r.who = firsts[r.p + "|" + r.f.toLowerCase()].size > 1 ? `${r.f} ${r.i}.` : r.f;
+    r.task = r.ti || r.pg;
+  }
+  return rows;
+}
+
+async function load() {
+  const pw = $("pw").value;
+  $("msg").textContent = "Loading…";
+  try {
+    const r = await fetch("/api/scores", { headers: { Authorization: `Bearer ${pw}` }, cache: "no-store" });
+    if (r.status === 401) { $("msg").textContent = "Wrong password."; $("view").hidden = true; return; }
+    if (!r.ok) throw new Error(r.status);
+    all = names(await r.json());
+  } catch (e) { $("msg").textContent = `Could not load scores (${e.message}). Check your connection and try again.`; return; }
+  store.set(pw);
+  $("msg").textContent = all.length ? "" : "No scores yet. They show up here as soon as a student finishes an online assignment.";
+  $("view").hidden = false;
+  const fill = (sel, vals, label) => { const keep = sel.value;
+    sel.innerHTML = `<option value="">${label}</option>` + vals.map(v => `<option>${esc(v)}</option>`).join(""); sel.value = vals.includes(keep) ? keep : ""; };
+  fill($("period"), [...new Set(all.map(r => r.p))].sort(), "All periods");
+  const newest = {}; for (const r of all) newest[r.task] ??= r.t;  // rows are newest first
+  fill($("task"), Object.keys(newest).sort((a, b) => newest[b].localeCompare(newest[a])), "All assignments");
+  show();
+}
+
+// Groups rows by a key; each group keeps attempts newest first.
+const group = (rows, k) => rows.reduce((m, r) => ((m[r[k]] ??= []).push(r), m), {});
+const best = rs => rs.reduce((a, b) => pct(b) > pct(a) ? b : a);
+
+function show() {
+  const p = $("period").value, task = $("task").value, q = $("find").value.trim().toLowerCase();
+  const rows = all.filter(r => (!p || r.p === p) && (!task || r.task === task) && (!q || r.who.toLowerCase().includes(q)));
+  if (task) {  // one assignment: each student's best and latest try
+    const by = Object.values(group(rows, "key"));
+    const bests = by.map(best), avg = bests.length ? Math.round(bests.reduce((t, r) => t + pct(r), 0) / bests.length) : 0;
+    const miss = {}; bests.forEach(r => r.m.forEach(n => miss[n] = (miss[n] || 0) + 1));
+    const top = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, c]) => `Q${n} (${c} missed)`).join(" · ");
+    $("h1").textContent = task;
+    $("hint").innerHTML = `<b>${by.length}</b> student${by.length === 1 ? "" : "s"} · average best score <b>${avg}%</b>${top ? ` · most missed: ${top}` : ""}`;
+    $("t1").innerHTML = "<thead><tr><th>Student</th><th>Period</th><th>Best</th><th>Latest</th><th>Tries</th><th>Missed on best try</th><th>Last try</th></tr></thead><tbody>"
+      + (by.sort((a, b) => a[0].p.localeCompare(b[0].p) || a[0].who.localeCompare(b[0].who)).map(rs => { const b = best(rs), l = rs[0];
+        return `<tr><td><b>${esc(l.who)}</b></td><td>${esc(l.p)}</td><td class="n ${band(pct(b))}">${b.s}/${b.n} · ${pct(b)}%</td>
+          <td class="n">${l.s}/${l.n} · ${pct(l)}%</td><td class="n">${rs.length}</td><td>${b.m.map(n => "Q" + n).join(", ") || "none"}</td><td>${when(l.t)}</td></tr>`; }).join("")
+        || '<tr><td colspan="7">No scores match.</td></tr>') + "</tbody>";
+  } else {  // every assignment: a summary row; click one to see its students
+    const by = group(rows, "task");
+    $("h1").textContent = "By assignment";
+    $("hint").textContent = "Click an assignment to see each student's best score, tries and missed questions.";
+    $("t1").innerHTML = "<thead><tr><th>Assignment</th><th>Students</th><th>Average best</th><th>Tries</th><th>Last try</th></tr></thead><tbody>"
+      + (Object.entries(by).map(([t, rs]) => { const bests = Object.values(group(rs, "key")).map(best);
+        const avg = Math.round(bests.reduce((s, r) => s + pct(r), 0) / bests.length);
+        return `<tr class="pick" data-task="${esc(t)}"><td><b>${esc(t)}</b></td><td class="n">${bests.length}</td><td class="n ${band(avg)}">${avg}%</td>
+          <td class="n">${rs.length}</td><td>${when(rs[0].t)}</td></tr>`; }).join("")
+        || '<tr><td colspan="5">No scores match.</td></tr>') + "</tbody>";
+  }
+}
+
+function csv() {
+  const cell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const head = ["Submitted", "Student", "Period", "Assignment", "Page", "Score", "Total", "Percent", "Missed questions"];
+  const lines = all.map(r => [new Date(r.t).toLocaleString(), r.who, r.p, r.task, r.pg, r.s, r.n, pct(r), r.m.map(n => "Q" + n).join(" ")].map(cell).join(","));
+  const url = URL.createObjectURL(new Blob([[head.join(","), ...lines].join("\r\n")], { type: "text/csv" }));
+  Object.assign(document.createElement("a"), { href: url, download: "algebra1-scores.csv" }).click();
+  URL.revokeObjectURL(url);
+}
+
+$("login").onsubmit = e => { e.preventDefault(); load(); };
+$("refresh").onclick = load;
+$("csv").onclick = csv;
+["period", "task"].forEach(id => $(id).onchange = show);
+$("find").oninput = show;
+$("t1").onclick = e => { const tr = e.target.closest("tr.pick"); if (tr) { $("task").value = tr.dataset.task; show(); } };
+if (($("pw").value = store.get())) load();
+</script>

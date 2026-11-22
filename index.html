@@ -110,6 +110,8 @@
 
   <h2>Get ready for the test</h2>
   <section class="card">
+    <h3 style="margin:0 0 4px;font-size:17px">Topic 2 Test Review · review Tue Jan 12 · test Wed Jan 13</h3>
+    <div class="btns" id="t2review"></div>
     <p>The Topic 1 test is <b>Wednesday, November 18</b>. Review day is Tuesday, November 17. Retakes are Thursday, November 19.</p>
     <div class="btns" id="prep"></div>
   </section>
@@ -185,6 +187,7 @@
   const page = (name, ext = ".html") => DIR[sel.value][0] + name + DIR[sel.value][1] + ext;
   const pdf = (folder, name) => `${M3}${folder}/${name}${SFX[sel.value]}.pdf`;
   const btn = (href, text, go) => `<a class="btn${go ? " go" : ""}" href="${href}">${text}</a>`;
+  const semReview = s => sel.value === "gen" ? `Semester%20Exam%20Review/semester-exam-review-${s}.html` : page(`semester-exam-review-${s}`);
   const exitBtn = (D, text = "Exit ticket") => btn(pdf("EXIT%20TICKET", `T1-Exit-Ticket-${D.f}`), text);
   const lessonBtns = L => {
     const ds = DAYS.filter(D => (D.et || D.L) === L.n);
@@ -244,7 +247,8 @@
           <li><b>At home tonight</b> · redo only the questions you missed on EDIA. Bring your fix-it list.</li>` : `<li><b>0–3 · Walk in</b> · Take your seat and open your Chromebook. Review today, test tomorrow!</li><li><b>3–30 · Topic 1 Review online</b> · Student page → <b>Review online</b>. Work alone. Show your work on paper.</li><li><b>30–50 · Go over the most missed</b> · We solve the hardest questions together. Whiteboards up!</li><li><b>50–58 · Fix it</b> · Number, what went wrong, right answer, try again. Look → Watch → Ask. Goal: <b>80%+</b></li><li><b>58–60 · Wrap up</b> · Tonight: <b>Start over</b> and redo the review. Test tomorrow: charged Chromebook + pencil.</li>`}
           <li><b>Get ready for tomorrow!</b> · ${D.sem ? "the Semester Exam is <b>Tuesday, Dec 15</b>" : "the Topic 1 Test is <b>Wednesday, Nov 18</b>"}.</li></ol>
         <p class="hi">Let's get busy! 💪</p></div>
-        <div class="btns">${D.sem ? btn("Module%203%20topic%202/m3t2-agendas.html#s10", "📅 Today's agenda (slide)", true) : btn(`${M3}m3t1-daily-plan-nov10-17.html#s${D.s}`, "📅 Today's plan (slides)", true) + review()}</div>`;
+        <div class="btns">${D.sem ? btn("Module%203%20topic%202/m3t2-agendas.html#s10", "📅 Today's agenda (slide)", true)
+          + " " + btn(semReview("in-class"), "Semester review (in class)") + " " + btn(semReview("at-home"), "Semester review homework") :btn(`${M3}m3t1-daily-plan-nov10-17.html#s${D.s}`, "📅 Today's plan (slides)", true) + review()}</div>`;
     } else if (D.test) {
       body = `<div class="agenda"><p class="hi">📝 Test Day: Topic 1 Test</p>
         <p class="ag">📅 Today's Agenda · ${longDate}</p>
@@ -283,7 +287,9 @@
     document.getElementById("lessons").innerHTML = LESSONS.map(L =>
       `<section class="card lesson"><div class="num">${L.n}</div><h3>${L.title}</h3><p>${L.learn}</p><div class="btns">${lessonBtns(L)}</div>${anchors(L)}</section>`).join("");
 
-    document.getElementById("bookcover").href = `Game%20Plan/Algebra-I-Game-Plan${sel.value === "iep" ? "-IEP" : ""}.pdf`;
+    const t2r = s => sel.value === "gen" ? `Module%203%20topic%202/m3t2-review-${s}.html` : page(`m3t2-review-${s}`);
+    document.getElementById("t2review").innerHTML = btn(t2r("in-class"), "Topic 2 review (in class)", true) + " " + btn(t2r("at-home"), "Topic 2 review homework");
+    document.getElementById("bookcover").href =`Game%20Plan/Algebra-I-Game-Plan${sel.value === "iep" ? "-IEP" : ""}.pdf`;
     const T2 = { gen: ["Module%203%20topic%202/", ""], iep: ["IEP/", "-IEP"], "504": ["Section%20504/", "-504"] }[sel.value];
     document.querySelectorAll(".t2").forEach(el => { const f = T2[0] + el.dataset.stem + T2[1];
       const sx = { gen: "", iep: "-IEP", "504": "-504" }[sel.value];
