@@ -16,3 +16,12 @@ graft/
 !**/ANCHOR CHARTS/*.pdf
 scripts/
 !Semester Exam Review/*.pdf
+# Tests are secure: kept on this computer only, never pushed or deployed
+assessment/SEMESTER EXAM/
+assessment/RETEST/*.jpg
+assessment/Retest-Alg1M2T1.pdf
+assessment/Retest-Alg1M2T1.pptx
+assessment/Retest-Alg1M2T1-ANSWER-KEY.pptx
+assessment/Topic1-Assessment-FormM-504-IEP.pdf
+materials/Assessments/
+materials/Edia HW/
