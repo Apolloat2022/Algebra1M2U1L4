@@ -161,6 +161,7 @@
   // Every page comes in three versions: Module 3 topic 2/<name>.html, IEP/<name>-IEP.html, Section 504/<name>-504.html
   const DIR = { gen: ["Module%203%20topic%202/", ""], iep: ["IEP/", "-IEP"], "504": ["Section%20504/", "-504"] };
   const AG = "Module%203%20topic%202/m3t2-agendas.html";
+  const KEY = n => `Module%203%20topic%202/M3T2-L${n}-Lesson-with-answers.pptx`;  // Student Edition pages with answers (same for every version)
   const TITLE = ["", "Using Graphing to Solve Systems", "Using Substitution", "Using Linear Combinations",
     "Graphing Inequalities in Two Variables", "Systems of Linear Inequalities"];
   const STEM = {}; document.querySelectorAll(".t2").forEach(el => STEM[el.dataset.n] = el.dataset.stem);
@@ -224,6 +225,7 @@
         ${btn(page(`m3t2-lesson${D.L}-bellwork-day${D.k}`), "Bell work")}
         ${btn(page(STEM[D.L]), "Lesson slides")}
         ${btn(page(STEM[D.L], ".pptx"), "PowerPoint")}
+        ${btn(KEY(D.L), `Lesson ${D.L} with answers`)}
         ${btn(page(`m3t2-lesson${D.L}-exit-day${D.k}`), "Exit ticket")}</div>`;
     } else if (D.brk) {
       body = `<div class="agenda"><p class="hi">❄️ Happy holidays! No school Mon Dec 21 – Thu Dec 31.</p>
@@ -253,7 +255,7 @@
         const lab = `${dt.slice(0, 3)} ${+dt.slice(4, 6)}/${+dt.slice(7, 9)}`;
         return btn(`${T2[0]}m3t2-lesson${el.dataset.n}-bellwork-day${k + 1}${sx}.html`, `Bell work ${lab}`)
           + btn(`${T2[0]}m3t2-lesson${el.dataset.n}-exit-day${k + 1}${sx}.html`, `Exit ticket ${lab}`); }).join("");
-      el.innerHTML = btn(f + ".html", "Slides") + btn(f + ".pptx", "PowerPoint") + days; });
+      el.innerHTML = btn(f + ".html", "Slides") + btn(f + ".pptx", "PowerPoint") + btn(KEY(el.dataset.n), `Lesson ${el.dataset.n} with answers`) + days; });
     document.getElementById("book").innerHTML = btn(`Game%20Plan/Algebra-I-Game-Plan${sel.value === "iep" ? "-IEP" : ""}.pdf`,
       `Open the book${sel.value === "iep" ? " (IEP Edition)" : ""}`, true);
 
