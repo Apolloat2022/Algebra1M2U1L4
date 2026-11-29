@@ -24,20 +24,22 @@
     <label class="name">Last initial <input id="initial" maxlength="1"></label>
     <label class="name">Period <select id="period"><option value="">Pick</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option>${n}</option>`).join("")}</select></label></div></div>`);
   const who = ["first", "initial", "period"].map(id => document.getElementById(id));
-  who.forEach(el => { el.value = mem.get("mc-" + el.id); el.addEventListener("change", () => mem.set("mc-" + el.id, el.value.trim())); });
+  // finished but not sent yet (name was blank)? filling in the last box sends the score by itself
+  who.forEach(el => { el.value = mem.get("mc-" + el.id); el.addEventListener("change", () => { mem.set("mc-" + el.id, el.value.trim()); if (attempt && !sent) send(); }); });
   result.insertAdjacentHTML("afterend", '<p id="saved" class="card" hidden></p>');
   const saved = document.getElementById("saved");
-  let attempt = null;  // {score, total, missed} once finished; null while working
+  let attempt = null, sent = false;  // attempt = {score, total, missed} once finished; null while working
   async function send() {
     const [first, initial, period] = who.map(el => el.value.trim());
-    const again = ' <button type="button" class="ghost" id="resend">Send score</button>';
+    const again = ' <button type="button" id="resend">Send score</button>';
     saved.hidden = false;
-    if (!first || !initial || !period) { saved.innerHTML = "Type your first name, last initial and period at the top, then press" + again; return; }
+    if (!first || !initial || !period) { saved.innerHTML = "<b>Your score is not sent yet.</b> Type your first name, last initial and period at the top. It sends by itself, or press" + again; return; }
     saved.textContent = "Sending your score…";
     try {
       const r = await fetch("/api/scores", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ first, initial, period, page: location.pathname, title: document.title, ...attempt }) });
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+      sent = true;
       saved.innerHTML = `<b class="ok">✓ Score sent to your teacher</b> (${first} ${initial}., period ${period}). Want a better score? Press <b>Start over</b> and try again.`;
     } catch (e) { saved.innerHTML = `Your score did not send (${e.message}). Check your internet, then press` + again; }
   }
@@ -45,7 +47,7 @@
   function finish() {
     const fs = [...list.querySelectorAll("fieldset")];
     const missed = fs.map((f, n) => f.querySelector("input:checked[value='0']") ? 0 : n + 1).filter(Boolean);
-    attempt = { score: fs.length - missed.length, total: fs.length, missed };
+    attempt = { score: fs.length - missed.length, total: fs.length, missed }; sent = false;
     send();
   }
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -118,6 +120,6 @@
     finish();
   });
 
-  document.getElementById("reset").addEventListener("click", () => { render(); window.scrollTo(0, 0); });
+  document.getElementById("reset").addEventListener("click", () => { attempt = null; saved.hidden = true; render(); window.scrollTo(0, 0); });
   render();
 })();
