@@ -89,6 +89,7 @@ async function load() {
     all = names(await r.json());
   } catch (e) { $("msg").textContent = `Could not load scores (${e.message}). Check your connection and try again.`; return; }
   store.set(pw);
+  try { localStorage.setItem("isTeacher", "1"); } catch {}  // front page shows the Scores link on this device
   $("msg").textContent = all.length ? "" : "No scores yet. They show up here as soon as a student finishes an online assignment.";
   $("view").hidden = false;
   const fill = (sel, vals, label) => { const keep = sel.value;

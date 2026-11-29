@@ -70,7 +70,7 @@
 <div class="wrap">
   <div class="top">
     <div>
-      <p class="eyebrow">Algebra I · Mr. Pandey · <a href="teacher.html">Teacher page →</a> · <a href="archive.html">Materials archive →</a></p>
+      <p class="eyebrow">Algebra I · Mr. Pandey · <a href="teacher.html">Teacher page →</a> · <a href="archive.html">Materials archive →</a><span id="scoreslink" hidden> · <a href="scores.html">Scores →</a></span></p>
       <h1>Module 3 · Topic 2: Systems of Linear Equations and Inequalities</h1>
       <p class="sub">Solve systems by graphing, substitution and linear combinations, then graph inequalities</p>
     </div>
@@ -184,6 +184,7 @@
 
   const sel = document.getElementById("ver");
   try { const v = localStorage.getItem("myVersion"); if (DIR[v]) sel.value = v; } catch {}
+  try { if (localStorage.getItem("isTeacher")) document.getElementById("scoreslink").hidden = false; } catch {}  // set by scores.html after a good password
   const page = (name, ext = ".html") => DIR[sel.value][0] + name + DIR[sel.value][1] + ext;
   const btn = (href, text, go) => `<a class="btn${go ? " go" : ""}" href="${href}">${text}</a>`;
   const semReview = s => sel.value === "gen" ? `Semester%20Exam%20Review/semester-exam-review-${s}.html` : page(`semester-exam-review-${s}`);
