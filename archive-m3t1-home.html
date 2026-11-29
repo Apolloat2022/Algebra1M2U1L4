@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive · M3 Topic 1 home</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233050b8'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='16' cy='7.5' r='2.3'/%3E%3Ccircle cx='12.8' cy='11.8' r='2.5'/%3E%3Ccircle cx='19.2' cy='11.8' r='2.5'/%3E%3Ccircle cx='16' cy='14.6' r='2.6'/%3E%3Ccircle cx='11.8' cy='17.6' r='2.7'/%3E%3Ccircle cx='20.2' cy='17.6' r='2.7'/%3E%3C/g%3E%3Crect x='15.2' y='20.5' width='1.6' height='6.5' rx='.8' fill='%239fd18b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="mc.css">
+<style>
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  h1{margin:6px 0 4px}
+  .sub{color:var(--muted);margin:0}
+  .test{display:inline-block;margin-top:14px;padding:6px 14px;border-radius:999px;background:var(--soft);color:var(--point);font-weight:700}
+  .ver{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+  .ver select{font:inherit;font-size:14px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+  h2{font-size:20px;margin:36px 0 12px}
+  .week{display:flex;gap:6px;flex-wrap:wrap}
+  .day{font:inherit;color:inherit;cursor:pointer;flex:1 1 76px;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-align:center;font-size:14px;line-height:1.3}
+  .day b{display:block;font-size:15px}
+  .day:hover{border-color:var(--point)}
+  .day.now{border:2px solid var(--point);background:var(--soft)}
+  .day.done{opacity:.55}
+  .day.big b{color:var(--bad)}
+  .agenda ol{font-size:17px;line-height:1.6;margin:6px 0 10px;padding-left:24px}
+  .agenda .hi{font-size:20px;font-weight:700;margin:4px 0}
+  .agenda .ag{font-size:19px;font-weight:700;color:var(--point);margin:8px 0 4px}
+  .agenda .first{font-size:18px;font-weight:600;margin:4px 0 2px;padding:6px 10px;border-radius:8px;background:var(--soft)}
+  .today{border:2px solid var(--point);margin-top:12px}
+  .today .eyebrow{margin-bottom:4px}
+  .today h3{margin:0 0 6px;font-size:24px;line-height:1.2}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+       color:var(--point);font-weight:700;text-decoration:none;min-height:44px}
+  .btn:hover{background:var(--soft)}
+  .btn.go{background:var(--point);border-color:var(--point);color:#fff}
+  .btn.go:hover{opacity:.9;background:var(--point)}
+  .lessons{display:flex;flex-direction:column;gap:12px}
+  .lesson{display:grid;grid-template-columns:48px 1fr;gap:4px 14px;align-items:start}
+  .num{grid-row:span 4;width:48px;height:48px;border-radius:12px;background:var(--soft);color:var(--point);font-weight:800;font-size:22px;
+       display:flex;align-items:center;justify-content:center}
+  .lesson h3{margin:2px 0 0;font-size:19px;line-height:1.25}
+  .lesson p{color:var(--muted);font-size:16px}
+  .lesson .btns{margin-top:6px}
+  .lesson .btn{padding:8px 14px;min-height:40px;font-size:16px}
+  .anchors{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .anchors a{display:flex;flex-direction:column;gap:4px;width:150px;color:var(--point);font-weight:600;font-size:14px;text-decoration:none}
+  .anchors img{width:150px;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+  .anchors a:hover img{border-color:var(--point)}
+  .tip{color:var(--muted);font-size:16px;margin-top:10px}
+  /* calendar card: grouped date rows */
+  .sched{border-collapse:collapse;width:100%;font-size:16px;margin-top:4px}
+  .sched th{padding:18px 12px 6px;text-align:left;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--line)}
+  .sched tbody:first-child th{padding-top:4px}
+  .sched td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .sched td:first-child{white-space:nowrap;width:1%;font-variant-numeric:tabular-nums;font-weight:600}
+  .sched td:last-child{text-align:right;width:1%}
+  .sched .key td{background:var(--soft)} .sched .key td:first-child{box-shadow:inset 3px 0 0 var(--point)}
+  .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .tag.ex{background:var(--point);border-color:var(--point);color:#fff}
+  .note{margin:14px 0 0;font-size:13px;color:var(--muted)}
+  @media (max-width:520px){.sched td{padding:8px 6px}.sched td:first-child{white-space:normal;width:34%}}
+  .bookcard{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center}
+  .bookcard .cover img{display:block;width:150px;height:auto;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .bookcard p{margin:0 0 4px;font-size:17px}
+  @media (max-width:520px){.bookcard{grid-template-columns:1fr;justify-items:center;text-align:center}.bookcard .btns{justify-content:center}}
+  footer{margin-top:40px;font-size:13px;color:var(--muted)}
+  footer a{color:var(--muted)}
+  @media (max-width:520px){.lesson{grid-template-columns:1fr}.num{grid-row:auto;width:40px;height:40px;font-size:18px}}
+</style>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <p class="eyebrow">Algebra I · Mr. Pandey · <a href="teacher.html">Teacher page →</a> · <a href="archive.html">Materials archive →</a> · <a href="index.html">Current home page →</a></p>
+      <h1>Module 3 · Topic 1: Linear Equations and Inequalities</h1>
+      <p class="sub">Solve equations, rewrite formulas, and model with inequalities</p>
+    </div>
+    <label class="ver">My version
+      <select id="ver"><option value="gen">General</option><option value="iep">IEP</option><option value="504">504</option></select>
+    </label>
+  </div>
+  <span class="test" id="countdown">Test: Wed Nov 18</span>
+
+  <h2>This week</h2>
+  <div class="week" id="week"></div>
+  <section class="card today" id="today"></section>
+
+  <h2>Lessons</h2>
+  <div class="lessons" id="lessons"></div>
+  <p class="tip">Stuck? Watch the video first, then open the lesson with answers and check your book work.</p>
+
+  <h2>Coming up: Topic 2 slides and anchor charts</h2>
+  <section class="card">
+    <p>Module 3 Topic 2, Systems of Linear Equations and Inequalities, starts Monday, November 30. Get a head start.</p>
+    <div class="btns"><a class="btn go" href="Module%203%20topic%202/m3t2-agendas.html">📅 Daily agendas (Nov 30 – Jan 14)</a></div>
+    <h3 style="margin:16px 0 4px;font-size:17px">🏠 Homework (online, 2 a week)</h3>
+    <div class="btns" id="t2hw"></div>
+    <h3 style="margin:16px 0 4px;font-size:17px">Lesson 1 · Using Graphing to Solve Systems</h3>
+    <div class="btns t2" data-stem="m3t2-lesson1-graphing-systems" data-n="1" data-dates="Mon-11-30,Tue-12-01"></div>
+    <div class="anchors"><a href="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L1-Anchor-1.jpg"><img src="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L1-Anchor-1.jpg" width="150" height="194" loading="lazy" alt="Anchor chart: Solve a System by Graphing">📌 Solve a System by Graphing</a><a href="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L1-Anchor-2.jpg"><img src="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L1-Anchor-2.jpg" width="150" height="194" loading="lazy" alt="Anchor chart: How Many Solutions?">📌 How Many Solutions?</a></div>
+    <h3 style="margin:16px 0 4px;font-size:17px">Lesson 2 · Using Substitution</h3>
+    <div class="btns t2" data-stem="m3t2-lesson2-substitution" data-n="2" data-dates="Wed-12-02,Thu-12-03"></div>
+    <div class="anchors"><a href="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L2-Anchor-1.jpg"><img src="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L2-Anchor-1.jpg" width="150" height="194" loading="lazy" alt="Anchor chart: Substitution Method">📌 Substitution Method</a><a href="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L2-Anchor-2.jpg"><img src="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L2-Anchor-2.jpg" width="150" height="194" loading="lazy" alt="Anchor chart: Substitution: Read the Result">📌 Substitution: Read the Result</a></div>
+    <h3 style="margin:16px 0 4px;font-size:17px">Lesson 3 · Using Linear Combinations</h3>
+    <div class="btns t2" data-stem="m3t2-lesson3-linear-combinations" data-n="3" data-dates="Mon-12-07,Tue-12-08,Wed-12-09"></div>
+    <div class="anchors"><a href="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L3-Anchor-1.jpg"><img src="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L3-Anchor-1.jpg" width="150" height="194" loading="lazy" alt="Anchor chart: Linear Combinations">📌 Linear Combinations</a><a href="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L3-Anchor-2.jpg"><img src="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L3-Anchor-2.jpg" width="150" height="194" loading="lazy" alt="Anchor chart: Multiply First, Then Add">📌 Multiply First, Then Add</a></div>
+    <h3 style="margin:16px 0 4px;font-size:17px">Lesson 4 · Graphing Inequalities in Two Variables</h3>
+    <div class="btns t2" data-stem="m3t2-lesson4-graphing-inequalities" data-n="4" data-dates="Mon-01-04,Tue-01-05"></div>
+    <div class="anchors"><a href="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L4-Anchor-1.jpg"><img src="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L4-Anchor-1.jpg" width="150" height="194" loading="lazy" alt="Anchor chart: Graph a Linear Inequality">📌 Graph a Linear Inequality</a><a href="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L4-Anchor-2.jpg"><img src="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L4-Anchor-2.jpg" width="150" height="194" loading="lazy" alt="Anchor chart: Solid or Dashed? Which Side?">📌 Solid or Dashed? Which Side?</a></div>
+    <h3 style="margin:16px 0 4px;font-size:17px">Lesson 5 · Systems of Linear Inequalities</h3>
+    <div class="btns t2" data-stem="m3t2-lesson5-systems-of-inequalities" data-n="5" data-dates="Wed-01-06,Thu-01-07,Mon-01-11"></div>
+    <div class="anchors"><a href="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L5-Anchor-1.jpg"><img src="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L5-Anchor-1.jpg" width="150" height="194" loading="lazy" alt="Anchor chart: Systems of Linear Inequalities">📌 Systems of Linear Inequalities</a><a href="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L5-Anchor-2.jpg"><img src="Module%203%20topic%202/ANCHOR%20CHARTS/M3T2-L5-Anchor-2.jpg" width="150" height="194" loading="lazy" alt="Anchor chart: Is It a Solution?">📌 Is It a Solution?</a></div>
+  </section>
+
+  <h2>Get ready for the test</h2>
+  <section class="card">
+    <h3 style="margin:0 0 4px;font-size:17px">Topic 2 Test Review · review Tue Jan 12 · test Wed Jan 13</h3>
+    <div class="btns" id="t2review"></div>
+    <p>The Topic 1 test is <b>Wednesday, November 18</b>. Review day is Tuesday, November 17. Retakes are Thursday, November 19.</p>
+    <div class="btns" id="prep"></div>
+  </section>
+
+  <h2>📘 Algebra I Game Plan</h2>
+  <section class="card bookcard">
+    <a id="bookcover" class="cover" href="Game%20Plan/Algebra-I-Game-Plan.pdf"><img src="Game%20Plan/cover.jpg" width="359" height="460" alt="Cover of Algebra I Game Plan: Topic Tests and STAAR, Student Edition, by Robin Pandey"></a>
+    <div>
+    <p>Mr. Pandey's practice book for every topic test and STAAR: key ideas, worked examples, Skill Checks and two STAAR practice tests.</p>
+    <div class="btns" id="book"></div>
+    <p class="tip">🔒 For Anna High School students. Ask Mr. Pandey for the password.</p>
+    </div>
+  </section>
+
+  <h2>Upcoming calendar</h2>
+  <section class="card" id="calendar">
+      <table class="sched">
+        <tbody><tr><th colspan="3">Module 3 · Topic 2 · Systems of Linear Equations and Inequalities</th></tr>
+          <tr><td>Mon 11/30 – Tue 12/1</td><td>Lesson 1</td><td><span class="tag">Lesson</span></td></tr>
+          <tr><td>Wed 12/2 – Thu 12/3</td><td>Lesson 2</td><td><span class="tag">Lesson</span></td></tr>
+          <tr><td>Mon 12/7 – Wed 12/9</td><td>Lesson 3</td><td><span class="tag">Lesson</span></td></tr>
+          <tr><td>Thu 12/10</td><td>Topic 2 Skills Practice</td><td><span class="tag">Practice</span></td></tr>
+        </tbody>
+        <tbody><tr><th colspan="3">Semester exam week</th></tr>
+          <tr><td>Mon 12/14</td><td>Semester Review</td><td><span class="tag">Review</span></td></tr>
+          <tr class="key"><td>Tue 12/15</td><td><b>Semester Exam</b></td><td><span class="tag ex">Exam</span></td></tr>
+          <tr><td>Wed 12/16</td><td>Reteach &amp; Remediate</td><td><span class="tag">Reteach</span></td></tr>
+          <tr><td>Thu 12/17</td><td>Semester Retakes</td><td><span class="tag">Retakes</span></td></tr>
+        </tbody>
+        <tbody><tr><th colspan="3">Holiday</th></tr>
+          <tr><td>Mon 12/21 – Thu 12/31</td><td>Winter Break · no school</td><td><span class="tag">Break</span></td></tr>
+        </tbody>
+      </table>
+      <p class="note">Thanksgiving break is Mon Nov 23 – Thu Nov 26. Dates follow the district calendar and may change.</p>
+  </section>
+
+  <footer>Based on Bluebonnet Learning Secondary Mathematics, Algebra I (©2024–2025 Texas Education Agency, portions ©2021 Carnegie Learning, Inc.),
+    <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. · <a href="teacher.html">Teacher page</a> · <a href="archive.html">Materials archive</a></footer>
+</div>
+<script>
+  // Every page comes in three versions: Module 3 topic 1/<name>.html, IEP/<name>-IEP.html, Section 504/<name>-504.html
+  const DIR = { gen: ["Module%203%20topic%201/", ""], iep: ["IEP/", "-IEP"], "504": ["Section%20504/", "-504"] };
+  const M3 = "Module%203%20topic%201/";
+  const VID = M3 + "videos/";
+  const SFX = { gen: "", iep: "-IEP", "504": "-504" };
+  // the Student Edition slide decks with answers (same file for every version)
+  const BOOK = n => `${M3}BLMathematics_AlgI_M3_T1_L${n}_LessonSlides_ENG_with_answers.pptx`;
+  const ANCHOR = "Module%203%20topic%201/ANCHOR%20CHARTS/";
+  const anchors = L => `<div class="anchors">${L.anchors.map((t, k) =>
+    `<a href="${ANCHOR}M3T1-L${L.n}-Anchor-${k + 1}.jpg"><img src="${ANCHOR}M3T1-L${L.n}-Anchor-${k + 1}.jpg" width="150" height="194" loading="lazy" alt="Anchor chart: ${t}">📌 ${t}</a>`).join("")}</div>`;
+  const LESSONS = [
+    { n: 1, title: "Solving linear equations", learn: "One solution, no solution, or infinite solutions, and how to tell.",
+      slides: "m3t1-lesson1-solving-linear-equations", video: "M3T1-Lesson1-Solving-Linear-Equations.mp4", min: 4, anchors: ["Solving Linear Equations", "One, None, or Infinite?"] },
+    { n: 2, title: "Literal equations", learn: "Rewrite formulas and equations to solve for any letter.",
+      slides: "m3t1-lesson2-literal-equations", video: "M3T1-Lesson2-Literal-Equations.mp4", min: 2, anchors: ["Literal Equations", "Rewrite Equations"] },
+    { n: 3, title: "Linear inequalities", learn: "Model, solve and graph inequalities. Flip the sign when you × or ÷ by a negative.",
+      slides: "m3t1-lesson3-modeling-linear-inequalities", video: "M3T1-Lesson3-Linear-Inequalities.mp4", min: 2, anchors: ["Inequality Symbols", "Solving Inequalities"] },
+  ];
+  // class days (Monday–Thursday) from Nov 16; earlier days are in the materials archive; L = lesson, day = day of that lesson, f = date in the bell work and exit ticket PDF names
+  const DAYS = [
+    { d: "2026-11-16", short: "Mon 11/16", L: 3, day: 2, f: "Mon-11-16", what: "Lesson 3: Linear Inequalities", s: 10,
+      pre: "Multiplying and dividing by a negative: why the sign flips.", todo: "Activities 3.3 and 3.4: flip the sign, variables on both sides, distributing." },
+    { d: "2026-11-17", short: "Tue 11/17", what: "Review day: Topic 1 Review", review: true, s: 13 },
+    { d: "2026-11-18", short: "Wed 11/18", what: "Topic 1 test", test: true },
+    { d: "2026-11-19", short: "Thu 11/19", what: "Finish the test · Bell work + Skills gap", retake: true },
+    { d: "2026-11-23", end: "2026-11-26", short: "Nov 23–26", what: "Thanksgiving break", brk: true },
+    { d: "2026-11-30", end: "2026-12-10", short: "Mon 11/30", what: "Module 3 Topic 2: Systems of Linear Equations and Inequalities", next: true },
+    { d: "2026-12-14", short: "Mon 12/14", what: "Semester Review", review: true, sem: true },
+  ];
+
+  const sel = document.getElementById("ver");
+  try { const v = localStorage.getItem("myVersion"); if (DIR[v]) sel.value = v; } catch {}
+  const page = (name, ext = ".html") => DIR[sel.value][0] + name + DIR[sel.value][1] + ext;
+  const pdf = (folder, name) => `${M3}${folder}/${name}${SFX[sel.value]}.pdf`;
+  const btn = (href, text, go) => `<a class="btn${go ? " go" : ""}" href="${href}">${text}</a>`;
+  const semReview = s => sel.value === "gen" ? `Semester%20Exam%20Review/semester-exam-review-${s}.html` : page(`semester-exam-review-${s}`);
+  const exitBtn = (D, text = "Exit ticket") => btn(pdf("EXIT%20TICKET", `T1-Exit-Ticket-${D.f}`), text);
+  const lessonBtns = L => {
+    const ds = DAYS.filter(D => (D.et || D.L) === L.n);
+    return [
+      btn(VID + L.video, `▶ Watch (${L.min} min)`, true),
+      btn(page(L.slides), "Slides"),
+      btn(page(L.slides, ".pptx"), "PowerPoint"),
+      btn(BOOK(L.n), `Lesson ${L.n} with answers`),
+      ...ds.map(D => exitBtn(D, ds.length > 1 ? `Exit ticket ${D.short}` : "Exit ticket")),
+    ].join("");
+  };
+  const review = () => btn(page("m3t1-review"), "Review online (self-check)", true) + btn(pdf("REVIEW", "T1-Review"), "Review PDF");
+
+  let pick = null;  // a day chip the student clicked; null = today or the next class
+  function render() {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const date = s => new Date(s + "T00:00:00");
+    let i = DAYS.findIndex(x => date(x.end || x.d) >= today);
+    if (i < 0) i = DAYS.length - 1;
+    if (pick !== null) i = pick;
+    const D0 = DAYS[i], when = date(D0.d) <= today && today <= date(D0.end || D0.d) ? (D0.brk ? "Now" : "Today") : date(D0.d) < today ? "Earlier class" : "Coming up";
+
+    document.getElementById("week").innerHTML = DAYS.map((x, j) =>
+      `<button type="button" class="day${j === i ? " now" : ""}${date(x.end || x.d) < today ? " done" : ""}${x.test ? " big" : ""}" data-j="${j}" aria-pressed="${j === i}"><b>${x.short}</b>${
+        x.test ? "Test" : x.brk ? "Break 🦃" : x.next ? "Topic 2 starts" : x.L ? `Lesson ${x.L}` : x.what.split(":")[0]}</button>`).join("");
+
+    const D = DAYS[i];
+    const longDate = date(D.d).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+    let body = "";
+    const NEW = D.s !== undefined;  // Nov 16-17 daily plan slides: bell work in Schoology, whiteboard work, pre-algebra, exit ticket on EDIA
+    const startItems = `<li><b>Bell Work</b> · go to <b>Schoology</b> and check the <b>Bell Work</b> folder. Start as soon as you sit down.</li>
+          <li><b>Whiteboard Work</b> · bell work done? Go see your teacher for Whiteboard work.</li>`;
+    const exitItem = `<li><b>Exit Ticket</b> · it is on <b>EDIA</b>: check the <b>Schoology CLASSROOM</b> folder.</li>`;
+    const planBtns = NEW ? btn(`${M3}m3t1-daily-plan-nov10-17.html#s${D.s}`, "📅 Today's plan (slides)", true)
+      + btn(`${M3}LESSON%20PLANS/M3T1-PreAlgebra-Board-Work${sel.value === "iep" ? "-IEP" : ""}.pdf`, "Whiteboard problems") : "";
+    if (D.L && NEW) {
+      const L = LESSONS[D.L - 1];
+      body = `<div class="agenda"><p class="ag">📅 Today's Agenda · ${longDate}</p>
+        <p class="first">📚 Walk in, grab your book, take your seat!</p>
+        <ol>${startItems}
+          <li><b>Pre-Algebra</b> · ${D.pre}</li>
+          <li><b>${D.what}</b> · ${D.todo}</li>
+          ${exitItem}</ol>
+        <p class="hi">Let's get busy! 💪</p></div>
+        <div class="btns">${planBtns}
+        ${btn(VID + L.video, `▶ Watch Lesson ${L.n} (${L.min} min)`)}
+        ${btn(page(L.slides), "Lesson slides")}
+        ${btn(page(L.slides, ".pptx"), "PowerPoint")}
+        ${btn(BOOK(L.n), `Lesson ${L.n} with answers`)}</div>`;
+    } else if (D.review) {
+      body = `<div class="agenda"><p class="hi">📝 ${D.sem ? "Semester Review: the exam is tomorrow!" : "Review Day: the test is tomorrow!"}</p>
+        <p class="ag">📅 Today's Agenda · ${longDate}</p>
+        <p class="first">📚 Walk in, grab your book, take your seat!</p>
+        <ol>${D.sem ? `<li><b>Warm-up</b> · one problem from each topic this semester.</li><li><b>Test Review on EDIA</b> · go to your seat and open your Chromebook. Show your work on paper.</li>
+          <li><b>Missed one? Look → Watch → Ask</b> · reread it and check your work, watch that lesson's video, ask a partner, then your teacher.</li>
+          <li><b>Fix it</b> · write the number, what went wrong and the right answer. Try it again. Goal: <b>80% or higher!</b></li>
+          <li><b>At home tonight</b> · redo only the questions you missed on EDIA. Bring your fix-it list.</li>` : `<li><b>0–3 · Walk in</b> · Take your seat and open your Chromebook. Review today, test tomorrow!</li><li><b>3–30 · Topic 1 Review online</b> · Student page → <b>Review online</b>. Work alone. Show your work on paper.</li><li><b>30–50 · Go over the most missed</b> · We solve the hardest questions together. Whiteboards up!</li><li><b>50–58 · Fix it</b> · Number, what went wrong, right answer, try again. Look → Watch → Ask. Goal: <b>80%+</b></li><li><b>58–60 · Wrap up</b> · Tonight: <b>Start over</b> and redo the review. Test tomorrow: charged Chromebook + pencil.</li>`}
+          <li><b>Get ready for tomorrow!</b> · ${D.sem ? "the Semester Exam is <b>Tuesday, Dec 15</b>" : "the Topic 1 Test is <b>Wednesday, Nov 18</b>"}.</li></ol>
+        <p class="hi">Let's get busy! 💪</p></div>
+        <div class="btns">${D.sem ? btn("Module%203%20topic%202/m3t2-agendas.html#s10", "📅 Today's agenda (slide)", true)
+          + " " + btn(semReview("in-class"), "Semester review (in class)") + " " + btn(semReview("at-home"), "Semester review homework") :btn(`${M3}m3t1-daily-plan-nov10-17.html#s${D.s}`, "📅 Today's plan (slides)", true) + review()}</div>`;
+    } else if (D.test) {
+      body = `<div class="agenda"><p class="hi">📝 Test Day: Topic 1 Test</p>
+        <p class="ag">📅 Today's Agenda · ${longDate}</p>
+        <p class="first">🪑 Walk in and take your seat quickly.</p>
+        <ol><li><b>Clear your desk</b> · only a pencil and your worksheet stay out.</li>
+          <li><b>Chromebook ready</b> · you will enter your answers on it.</li>
+          <li><b>Get your calculator and formula sheet.</b></li>
+          <li><b>Take the test</b> · 11 questions. Read each one carefully and check your work.</li>
+          <li><b>Show your work on the worksheet</b> · every question, then enter your answer on the Chromebook.</li></ol>
+        <p class="hi">Good luck! You've got this! 🍀</p></div>`;
+    } else if (D.retake) {
+      body = `<div class="agenda"><p class="hi">📝 Finish the Topic 1 Test · Bell Work + Skills Gap Practice</p>
+        <p class="ag">📅 Today's Agenda · ${longDate}</p>
+        <p class="first">🪑 Did not finish the test? Sit apart, open your test and keep working quietly. Finished? Take your seat and grab a bell work sheet.</p>
+        <ol><li><b>Bell Work</b> · 4 questions on paper. Show your work.</li>
+          <li><b>Skills Gap: I do</b> · watch the teacher solve one of each type. Copy the steps in your notes.</li>
+          <li><b>Skills Gap: We do</b> · tap <b>Skills gap practice</b> below and solve together. Whiteboards up!</li>
+          <li><b>Exit Ticket</b> · tap <b>Exit ticket online</b> below. Work on paper, submit, show your score.</li>
+          <li><b>Wrap up</b> · testers turn in the test and scratch paper.</li></ol>
+        <p class="hi">Finish strong! 💪</p></div>
+        <div class="btns">${btn(page("m3t1-exit-ticket-thu-11-19"), "Exit ticket online", true)} ${btn(page("m3t1-gap-practice"), "Skills gap practice")}</div>`;
+    } else if (D.brk) {
+      body = `<div class="agenda"><p class="hi">🦃 Happy Thanksgiving! No school Mon Nov 23 – Thu Nov 26.</p>
+        <p>Rest up. Class starts again <b>Monday, November 30</b> with Module 3 Topic 2.</p></div>`;
+    } else if (D.next) {
+      body = `<div class="agenda"><p class="ag">📅 Topic 2 · Mon Nov 30 – Thu Dec 10</p>
+        <p class="first">📚 Walk in, grab your book, take your seat!</p>
+        <ol><li><b>Bell Work</b> · go to <b>Schoology</b> and check the <b>Bell Work</b> folder.</li>
+          <li><b>New topic</b> · Lesson 1 of Systems of Linear Equations and Inequalities.</li></ol>
+        <p class="hi">Welcome back! 💪</p></div>
+        <div class="btns">${btn("Module%203%20topic%202/m3t2-agendas.html", "📅 Daily agendas (Nov 30 – Jan 14)", true)}</div>`;
+    }
+    document.getElementById("today").innerHTML =
+      `<p class="eyebrow">${when} · ${D.short}</p><h3>${D.what}</h3>${body}`;
+
+    document.getElementById("lessons").innerHTML = LESSONS.map(L =>
+      `<section class="card lesson"><div class="num">${L.n}</div><h3>${L.title}</h3><p>${L.learn}</p><div class="btns">${lessonBtns(L)}</div>${anchors(L)}</section>`).join("");
+
+    const t2r = s => sel.value === "gen" ? `Module%203%20topic%202/m3t2-review-${s}.html` : page(`m3t2-review-${s}`);
+    document.getElementById("t2review").innerHTML = btn(t2r("in-class"), "Topic 2 review (in class)", true) + " " + btn(t2r("at-home"), "Topic 2 review homework");
+    document.getElementById("bookcover").href =`Game%20Plan/Algebra-I-Game-Plan${sel.value === "iep" ? "-IEP" : ""}.pdf`;
+    const T2 = { gen: ["Module%203%20topic%202/", ""], iep: ["IEP/", "-IEP"], "504": ["Section%20504/", "-504"] }[sel.value];
+    const hx = { gen: "", iep: "-IEP", "504": "-504" }[sel.value];
+    document.getElementById("t2hw").innerHTML = [["Nov 30 week", 1], ["Dec 7 week", 3], ["Jan 4 week", 5]].map(([w, k]) =>
+      btn(`${T2[0]}m3t2-homework-${k}${hx}.html`, `${w} · HW 1`) + btn(`${T2[0]}m3t2-homework-${k + 1}${hx}.html`, `${w} · HW 2`)).join("");
+    document.querySelectorAll(".t2").forEach(el => { const f = T2[0] + el.dataset.stem + T2[1];
+      const sx = { gen: "", iep: "-IEP", "504": "-504" }[sel.value];
+      const days = el.dataset.dates.split(",").map((dt, k) => {
+        const lab = `${dt.slice(0, 3)} ${+dt.slice(4, 6)}/${+dt.slice(7, 9)}`;
+        return btn(`${T2[0]}m3t2-lesson${el.dataset.n}-bellwork-day${k + 1}${sx}.html`, `Bell work ${lab}`)
+          + btn(`${T2[0]}m3t2-lesson${el.dataset.n}-exit-day${k + 1}${sx}.html`, `Exit ticket ${lab}`); }).join("");
+      el.innerHTML = btn(f + ".html", "Slides") + btn(f + ".pptx", "PowerPoint") + days; });
+    document.getElementById("book").innerHTML = btn(`Game%20Plan/Algebra-I-Game-Plan${sel.value === "iep" ? "-IEP" : ""}.pdf`,
+      `Open the book${sel.value === "iep" ? " (IEP Edition)" : ""}`, true);
+
+    document.getElementById("prep").innerHTML = review() +
+      LESSONS.map(L => btn(VID + L.video, `▶ Lesson ${L.n} video`)).join("");
+
+    const left = Math.round((date("2026-11-18") - today) / 864e5);
+    document.getElementById("countdown").textContent =
+      left > 1 ? `Test: Wed Nov 18 · ${left} days to go` : left === 1 ? "Test is tomorrow!" : left === 0 ? "Test day: you've got this!" : today < date("2026-11-30") ? "Thanksgiving break Nov 23–26 · back Mon Nov 30" : "Module 3 Topic 2: Systems of Linear Equations and Inequalities";
+  }
+  document.getElementById("week").addEventListener("click", e => {
+    const b = e.target.closest(".day"); if (!b) return;
+    pick = +b.dataset.j; render();
+  });
+  sel.addEventListener("change", () => { try { localStorage.setItem("myVersion", sel.value); } catch {} render(); });
+  render();
+</script>
