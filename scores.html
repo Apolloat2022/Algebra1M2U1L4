@@ -21,7 +21,7 @@
   #msg:empty{display:none}
   .tabs{display:flex;gap:6px;margin-top:16px} .tabs button[aria-pressed="false"]{background:none;color:var(--point)}
   .row label.w{display:flex;flex-direction:column;font-size:14px;color:var(--muted)} .row label.w input{width:5em}
-  td.miss{color:var(--bad);font-weight:600}
+  td.miss{color:var(--bad);font-weight:600} td.late,td .late{color:var(--bad);font-weight:700}
 </style>
 <div class="wrap">
   <a class="home" href="teacher.html">← Home</a>
@@ -66,6 +66,21 @@ const store = { get() { try { return sessionStorage.getItem("scoresPw") || ""; }
                 set(v) { try { sessionStorage.setItem("scoresPw", v); } catch {} } };
 let all = [];
 
+// Homework is due 3 days after it is assigned (end of that day). Page name (no -IEP / -504) -> date assigned. Edit here.
+const ASSIGNED = {
+  "m3t2-homework-1": "2026-11-30", "m3t2-homework-2": "2026-12-02",
+  "m3t2-homework-3": "2026-12-07", "m3t2-homework-4": "2026-12-09",
+  "semester-exam-review-at-home": "2026-12-14",
+  "m3t2-homework-5": "2027-01-04", "m3t2-homework-6": "2027-01-06",
+  "m3t2-review-at-home": "2027-01-11",
+};
+const DUE_DAYS = 3;
+function dueOf(pg) {
+  const a = ASSIGNED[decodeURIComponent(pg || "").split("/").pop().replace(/\.html$/, "").replace(/-(IEP|504)$/, "")];
+  if (!a) return null;
+  const d = new Date(a + "T23:59:59"); d.setDate(d.getDate() + DUE_DAYS); return d;
+}
+
 // Display name: first name; add the last initial only when another student in the same period has that first name.
 function names(rows) {
   const firsts = {};
@@ -76,6 +91,10 @@ function names(rows) {
     r.task = (r.ti || r.pg).replace(/ · (IEP|Section 504)$/, "");  // one assignment across General / IEP / 504
     r.cat = /bellwork/i.test(r.pg) ? "B" : /exit/i.test(r.pg) ? "E" : /homework|at-home/i.test(r.pg) ? "H" : "";
   }
+  // late = the student's FIRST try on that homework came in after it was due (a retake after an on-time try is not late)
+  const first = {};
+  for (const r of rows) { const k = r.key + "|" + r.task; if (!first[k] || r.t < first[k]) first[k] = r.t; }
+  for (const r of rows) { const d = r.cat === "H" && dueOf(r.pg); r.late = !!d && new Date(first[r.key + "|" + r.task]) > d; }
   return rows;
 }
 
@@ -124,7 +143,8 @@ function gradebook(rows) {
         avg[c] = list.length ? Math.round(list.reduce((s, t) => s + (bestBy[t] ? pct(bestBy[t]) : 0), 0) / list.length) : null;
       }
       const used = Object.keys(CATS).filter(c => avg[c] !== null && w[c] > 0), tw = used.reduce((s, c) => s + w[c], 0);
-      out.push({ who: rs[0].who, p: per, key: rs[0].key, avg, missing, bestBy,
+      const late = Object.values(bestBy).filter(r => r.late).map(r => r.task);
+      out.push({ who: rs[0].who, p: per, key: rs[0].key, avg, missing, bestBy, late,
         total: tw ? Math.round(used.reduce((s, c) => s + avg[c] * w[c], 0) / tw) : null });
     }
   }
@@ -140,9 +160,9 @@ function show() {
     const gb = gradebook(rows).filter(s => !q || s.who.toLowerCase().includes(q));
     const cell = v => v === null ? '<td class="n muted">–</td>' : `<td class="n ${band(v)}">${v}%</td>`;
     $("h1").textContent = "Gradebook";
-    $("hint").textContent = "Best try on each bell work, exit ticket and homework, averaged by kind, then weighted. Click a student to see every assignment. Use From and To for a grading period.";
+    $("hint").textContent = `Best try on each bell work, exit ticket and homework, averaged by kind, then weighted. Homework is due ${DUE_DAYS} days after it is assigned; red = turned in late. Click a student to see every assignment. Use From and To for a grading period.`;
     $("t1").innerHTML = "<thead><tr><th>Student</th><th>Period</th><th>Bell work</th><th>Exit tickets</th><th>Homework</th><th>Average</th><th>Missing</th></tr></thead><tbody>"
-      + (gb.map(s => `<tr class="pick" data-key="${esc(s.key)}"><td><b>${esc(s.who)}</b></td><td>${esc(s.p)}</td>${cell(s.avg.B)}${cell(s.avg.E)}${cell(s.avg.H)}
+      + (gb.map(s => `<tr class="pick" data-key="${esc(s.key)}"><td><b>${esc(s.who)}</b></td><td>${esc(s.p)}</td>${cell(s.avg.B)}${cell(s.avg.E)}${s.late.length ? cell(s.avg.H).replace('class="n', `title="${esc("Late: " + s.late.join(", "))}" class="n late`).replace("%</td>", `% · ${s.late.length} late</td>`) : cell(s.avg.H)}
           ${s.total === null ? "<td>–</td>" : `<td class="n ${band(s.total)}"><b>${s.total}%</b></td>`}<td class="n${s.missing.length ? " miss" : ""}" title="${esc(s.missing.join("\n"))}">${s.missing.length}</td></tr>`).join("")
         || '<tr><td colspan="7">No scores match.</td></tr>') + "</tbody>";
     return;
@@ -154,7 +174,7 @@ function show() {
     $("hint").innerHTML = '<a href="#" id="back">← Back to the gradebook</a>';
     const done = Object.values(s.bestBy).sort((a, b) => b.t.localeCompare(a.t));
     $("t1").innerHTML = "<thead><tr><th>Assignment</th><th>Kind</th><th>Best</th><th>Missed on best try</th><th>Date</th></tr></thead><tbody>"
-      + done.map(r => `<tr><td>${esc(r.task)}</td><td>${CATS[r.cat]}</td><td class="n ${band(pct(r))}">${r.s}/${r.n} · ${pct(r)}%</td><td>${r.m.map(n => "Q" + n).join(", ") || "none"}</td><td>${when(r.t)}</td></tr>`).join("")
+      + done.map(r => `<tr><td>${esc(r.task)}</td><td>${CATS[r.cat]}</td><td class="n ${band(pct(r))}${r.late ? " late" : ""}">${r.s}/${r.n} · ${pct(r)}%${r.late ? " · LATE" : ""}</td><td>${r.m.map(n => "Q" + n).join(", ") || "none"}</td><td>${when(r.t)}${dueOf(r.pg) ? ` <span class="muted">(due ${dueOf(r.pg).toLocaleDateString([], { month: "short", day: "numeric" })})</span>` : ""}</td></tr>`).join("")
       + s.missing.map(t => `<tr><td>${esc(t)}</td><td></td><td class="miss">missing</td><td></td><td></td></tr>`).join("") + "</tbody>";
     return;
   }
@@ -167,7 +187,7 @@ function show() {
     $("hint").innerHTML = `<b>${by.length}</b> student${by.length === 1 ? "" : "s"} · average best score <b>${avg}%</b>${top ? ` · most missed: ${top}` : ""}`;
     $("t1").innerHTML = "<thead><tr><th>Student</th><th>Period</th><th>Best</th><th>Latest</th><th>Tries</th><th>Missed on best try</th><th>Last try</th></tr></thead><tbody>"
       + (by.sort((a, b) => a[0].p.localeCompare(b[0].p) || a[0].who.localeCompare(b[0].who)).map(rs => { const b = best(rs), l = rs[0];
-        return `<tr><td><b>${esc(l.who)}</b></td><td>${esc(l.p)}</td><td class="n ${band(pct(b))}">${b.s}/${b.n} · ${pct(b)}%</td>
+        return `<tr><td><b>${esc(l.who)}</b></td><td>${esc(l.p)}</td><td class="n ${band(pct(b))}${b.late ? " late" : ""}">${b.s}/${b.n} · ${pct(b)}%${b.late ? " · LATE" : ""}</td>
           <td class="n">${l.s}/${l.n} · ${pct(l)}%</td><td class="n">${rs.length}</td><td>${b.m.map(n => "Q" + n).join(", ") || "none"}</td><td>${when(l.t)}</td></tr>`; }).join("")
         || '<tr><td colspan="7">No scores match.</td></tr>') + "</tbody>";
   } else {  // every assignment: a summary row; click one to see its students
@@ -197,8 +217,8 @@ function csvGrades() {
   const cell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const p = $("period").value, from = $("from").value, to = $("to").value;
   const gb = gradebook(all.filter(r => (!p || r.p === p) && (!from || day(r.t) >= from) && (!to || day(r.t) <= to)));
-  const lines = gb.map(s => [s.who, s.p, s.avg.B, s.avg.E, s.avg.H, s.total, s.missing.length, s.missing.join("; ")].map(cell).join(","));
-  const url = URL.createObjectURL(new Blob([["Student,Period,Bell work %,Exit tickets %,Homework %,Average %,Missing,Missing work", ...lines].join("\r\n")], { type: "text/csv" }));
+  const lines = gb.map(s => [s.who, s.p, s.avg.B, s.avg.E, s.avg.H, s.total, s.missing.length, s.missing.join("; "), s.late.length, s.late.join("; ")].map(cell).join(","));
+  const url = URL.createObjectURL(new Blob([["Student,Period,Bell work %,Exit tickets %,Homework %,Average %,Missing,Missing work,Late,Late homework", ...lines].join("\r\n")], { type: "text/csv" }));
   Object.assign(document.createElement("a"), { href: url, download: "algebra1-gradebook.csv" }).click();
   URL.revokeObjectURL(url);
 }
