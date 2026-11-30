@@ -404,8 +404,9 @@ def write_sheets(n, d):
 # ================================================================ Today's Agenda slides (district pacing calendar, AHS)
 import agendas as AG
 
-BELL_ITEM = ("Bell Work", "Four warm-ups. Start as soon as you sit down.")
-EXIT_ITEM = ("Exit Ticket", "Three questions to show what you learned.")
+BELL_ITEM = ("Bell Work", "Schoology → Bellwork folder (Wayground). Four warm-ups: start as soon as you sit down.")
+EXIT_ITEM = ("Exit Ticket", "Schoology → Mr. Pandey’s page. Three questions to show what you learned.")
+TEST_ITEM = ("Test-Style Question", "One question just like the Topic 2 test.")
 # (date key, weekday + date, eyebrow, middle items, closing line, color, lesson day or None)
 AGENDA = [
  ("Mon-11-30", "Monday, Nov 30", "🦃 Welcome back! Topic 2 starts today", [("Lesson 1: Using Graphing to Solve Systems", "Getting Started, Activities 1.1 and 1.2 (SE pp. 394–399).")], "New topic, fresh start. Let’s go! 🚀", "#0b6b3a", (1, 1)),
@@ -439,7 +440,7 @@ TEST_DAY = {"Wed-01-13": "🪑 Walk in and take your seat quickly."}
 
 def agenda_slide(i):
     key, long, eyebrow, mid, end, color, lesson = AGENDA[i]
-    items = [BELL_ITEM] + mid + [EXIT_ITEM] if lesson else mid
+    items = [BELL_ITEM] + mid + [TEST_ITEM, EXIT_ITEM] if lesson else mid
     return AG.slide(eyebrow, f"📅 Today’s Agenda · {long}", items, end, color,
                     "Leave this up as students walk in. Same for all periods." + (" Bell work and exit ticket are in this deck." if lesson else ""),
                     TEST_DAY.get(key, AG.FIRST))

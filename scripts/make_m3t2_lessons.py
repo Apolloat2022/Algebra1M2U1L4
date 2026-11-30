@@ -91,6 +91,95 @@ def homework(n, se, items, key):
     return sec("Homework", f"Lesson {n} Assignment · SE pp. {se}", row(*[card(h, p(b)) for h, b in items], gap=24), key)
 
 
+# ================================================================ daily test-style question (look-alikes of the Topic 2 test)
+# The Topic 2 test is secure: each item is a very similar look-alike (same skill, format, difficulty) with new numbers
+# and a new story, never the exact test item.
+def mcq(q, choices, letters, right, work, g=""):
+    left = p(q) + "".join(f'<p class="small"><b>{l}.</b> {c}</p>' for l, c in zip(letters, choices))
+    return (row(left, g) if g else left) + ans(f"<b>{letters[right]}.</b> {choices[right]}", True), work
+
+
+def opq(q, answer, work, g="", answer_graph=""):
+    if answer_graph:
+        return row(p(q) + ans(answer, True), f'<div class="step">{answer_graph}</div>'), work
+    return p(q) + g + ans(answer, True), work
+
+
+W8 = ([-8, 8], [-8, 8])
+TEST_Q = {
+ (1, 1): mcq("Maya is choosing a gym. Gym A charges a one-time fee of $15 and $8 per month. Gym B charges a one-time fee of $25 and $5 per month. "
+             "If " + mt("x") + " is the number of months and " + mt("y") + " is the total cost, which system of equations represents this situation?",
+             [mt("y = 15x + 8") + " and " + mt("y = 25x + 5"), mt("y = 5x + 15") + " and " + mt("y = 8x + 25"),
+              mt("y = 25 + 8x") + " and " + mt("y = 15 + 5x"), mt("y = 25 + 5x") + " and " + mt("y = 15 + 8x")], "ABCD", 3,
+             "The one-time fee is the y-intercept; the monthly cost is the slope (rate). Gym B: 25 + 5x. Gym A: 15 + 8x. "
+             "Watch for A (fee and rate swapped) and C (monthly costs switched between gyms)."),
+ (1, 2): opq("Graph the system of equations. Determine the solution.<br>" + mt("6x = 18 − 6y") + "<br>" + mt("10x − 5y = 15"),
+             "Solution: " + mt("(2, 1)"),
+             "Rewrite in slope-intercept form: 6x = 18 − 6y → y = −x + 3; 10x − 5y = 15 → y = 2x − 3. Graph both; they cross at (2, 1). "
+             "Check: 6(2) = 18 − 6(1) = 12 and 10(2) − 5(1) = 15.",
+             answer_graph=graph(340, 320, *W8, [1, 2], [1, 2], [line(-1, 3, (-8, 8), "y = −x + 3", "a"), line(2, -3, (-8, 8), "y = 2x − 3", "b")],
+                                [[2, 1, "(2, 1)"]], "Lines y = −x + 3 and y = 2x − 3 crossing at (2, 1)")),
+ (2, 1): opq("What is the value of " + mt("y") + " in the solution to the system of equations shown?<br>" + mt("y = 3x + 2") + "<br>" + mt("y = −2x − 8"),
+             mt("y = −4"),
+             "Substitute: 3x + 2 = −2x − 8 → 5x = −10 → x = −2. Then y = 3(−2) + 2 = −4. The question asks for y, not x: students who answer −2 found x."),
+ (2, 2): opq("As a fundraiser, the art club plans to sell tote bags with the school logo. The company charges the club $180 for setup plus $6 per bag. "
+             "The club will sell the bags for $10 each. How many bags does the art club need to sell to break even?",
+             "45 bags",
+             "Cost: y = 180 + 6x. Income: y = 10x. Break even means cost = income: 180 + 6x = 10x → 180 = 4x → x = 45. Check: 180 + 6(45) = 450 = 10(45)."),
+ (3, 1): opq("Admission to a science museum costs $12 for adults and $7 for children. A group of 25 people paid a total of $235. "
+             "How many adults and how many children went to the museum?",
+             "12 adults and 13 children",
+             "a + c = 25 and 12a + 7c = 235. Multiply the first by −7: −7a − 7c = −175. Add: 5a = 60 → a = 12, c = 13. Check: 12(12) + 7(13) = 144 + 91 = 235."),
+ (3, 2): opq("Write a system of equations in slope-intercept form that represents lines " + mt("f") + " and " + mt("g") + ".",
+             "Line " + mt("f") + ": " + mt("y = 1.5x + 2") + " &nbsp; Line " + mt("g") + ": " + mt("y = −2x + 3"),
+             "Line f: y goes up 3 when x goes up 2, slope 3/2 = 1.5; at x = 0, y = 2. Line g: y goes down 6 when x goes up 3, slope −2; at x = 0, y = 3.",
+             g=row(table(["Line f: x", "y"], [["−2", "−1"], ["0", "2"], ["2", "5"], ["4", "8"]], 24),
+                   table(["Line g: x", "y"], [["−3", "9"], ["0", "3"], ["3", "−3"], ["6", "−9"]], 24), gap=30)),
+ (3, 3): opq("The graphed system shows the number of members " + mt("y") + " at two gyms " + mt("x") + " years after they opened. Estimate the solution to the system, and explain what it represents.",
+             mt("(8, 1000)") + ": after 8 years, both gyms have about 1,000 members.",
+             "Gym A: y = 600 + 50x (growing). Gym B: y = 1200 − 25x (shrinking). They cross at about (8, 1000). "
+             "Full credit needs the point AND its meaning in words (years and members).",
+             g=graph(380, 300, [0, 16], [0, 1400], [1, 2], [100, 200],
+                     [L((0, 600), (16, 1400), "Gym A", "a"), L((0, 1200), (16, 800), "Gym B", "b")], [],
+                     "Two lines: Gym A rising from 600, Gym B falling from 1200, crossing near (8, 1000). x: years, y: members")),
+ (4, 1): mcq("The graph of " + mt("12 = 3x + 2y") + " is shown on the grid. Which ordered pair is in the solution set of " + mt("12 ≥ 3x + 2y") + "?",
+             [mt("(4, 0)"), mt("(0, 8)"), mt("(2, 5)"), mt("(−2, 10)")], "FGHJ", 0,
+             "Substitute each point into 3x + 2y and keep the ones at most 12: (4, 0) gives 12 (on the solid line, so it counts); "
+             "(0, 8) gives 16; (2, 5) gives 16; (−2, 10) gives 14.",
+             graph(320, 300, *W8, [1, 2], [1, 2], [line(-1.5, 6, (-8, 8), "3x + 2y = 12", "a")], [], "Solid line through (0, 6) and (4, 0)")),
+ (4, 2): opq("A furniture shop builds chairs and tables. It takes 2 hours to build a chair and 6 hours to build a table. "
+             "The shop has 240 hours of building time available. Write a linear inequality to model this scenario. Be sure to define your variables.",
+             mt("c") + " = number of chairs, " + mt("t") + " = number of tables: " + mt("2c + 6t ≤ 240"),
+             "Hours used: 2 per chair plus 6 per table. 'Available' means at most 240, so ≤. Defining both variables is part of full credit."),
+ (5, 1): opq("Graph the solution set to this system of linear inequalities.<br>" + mt("x + y ≥ 2") + "<br>" + mt("x − 2y < 4"),
+             "The overlap above both lines",
+             "x + y ≥ 2 → y ≥ −x + 2: solid, shade above. x − 2y < 4 → y > ½x − 2: dashed, shade above (dividing by −2 flips the sign). "
+             "Test (2, 3): 5 ≥ 2 and −4 < 4, so it is in the overlap.",
+             answer_graph=gshade(340, 320, *W8, [1, 2], [1, 2],
+                                 [line(-1, 2, (-8, 8), "y = −x + 2", "a"), line(0.5, -2, (-8, 8), "y = ½x − 2", "b", dash=True)],
+                                 [[2, 3, "(2, 3)"]], [([above(-1, 2), above(0.5, -2)], "a")],
+                                 "Solid y = −x + 2 and dashed y = ½x − 2, overlap above both shaded")),
+ (5, 2): opq("Lena has $24 to spend at the school store. Pens cost $2 each and notebooks cost $4 each. "
+             "Write and graph the inequality that represents this scenario.",
+             mt("2x + 4y ≤ 24") + " (" + mt("x") + " pens, " + mt("y") + " notebooks)",
+             "Intercepts: (12, 0) and (0, 6). Solid line (≤). Test (0, 0): 0 ≤ 24 true, shade below. "
+             "Only the first quadrant makes sense: you cannot buy a negative number of pens.",
+             answer_graph=gshade(340, 300, [0, 14], [0, 8], [1, 2], [1, 2], [L((0, 6), (12, 0), "2x + 4y = 24", "a", seg=True)], [],
+                                 [([(-2, -4, 24), (1, 0, 0), (0, 1, 0)], "a")], "Solid segment from (0, 6) to (12, 0), triangle below it shaded")),
+ (5, 3): mcq("Which ordered pair is a solution to the system?<br>" + mt("y > x − 1") + "<br>" + mt("y ≤ −2x + 5"),
+             [mt("(3, 1)"), mt("(1, 2)"), mt("(2, 4)"), mt("(4, 3)")], "ABCD", 1,
+             "A point must make BOTH true. (3, 1): 1 > 2 false. (1, 2): 2 > 0 and 2 ≤ 3, both true. (2, 4): 4 ≤ 1 false. "
+             "(4, 3): 3 > 3 false (dashed boundary, not included)."),
+}
+
+
+def test_slide(n, d):
+    body, work = TEST_Q[n, d]
+    return sec(f"Day {d} · Test-Style Question", "Test-style question: just like the Topic 2 test", body,
+               "One question a day in the same format as the Topic 2 test (new numbers, never the real test item). "
+               "Give 3–4 minutes on their own, then reveal the answer. Work: " + work)
+
+
 def eq_done(q, points, notes="Have students answer the Essential Question on the lesson opener page."):
     return sec("Essential Question · Answered", q, '<div class="col" style="gap:20px;margin-top:6px">'
                + "".join(st(t, "") for t in points) + "</div>", notes)
@@ -617,6 +706,7 @@ def deck_iep(n):
         out.append(chart)
         for skill in a["skills"][d]:
             out += iep_skill(d, *skill)
+        out.append(test_slide(n, d))
         out.append(DY.iep_exit(n, d))
         out.append(sec(f"Day {d} · Notes to Keep", f"Notes to keep: Day {d}", A.notes_cards(*a["notes"][d]), "Give a printed copy of the notes."))
     return out
@@ -670,6 +760,18 @@ def check():
     assert sol([(1, 2, 7), (3, -1, 7)], 3, 2) and sol([(1, 1, 5), (2, 3, 12)], 3, 2) and sol([(2, 1, 7), (1, 3, 11)], 2, 3)
     assert sol([(-4, 1, 0), (1, 1, 10)], 2, 8) and sol([(3, 2, 12), (1, -2, 4)], 4, 0) and sol([(-1, 1, -1), (2, 1, 8)], 3, 2)
     assert F(2, 10) * 50 + F(5, 10) * 80 == 50 and raft(1, 2)
+    # daily test-style questions
+    assert sol([(1, 1, 3), (2, -1, 3)], 2, 1) and 6 * 2 == 18 - 6 * 1 and 10 * 2 - 5 * 1 == 15
+    assert 3 * -2 + 2 == -4 == -2 * -2 - 8 and 180 + 6 * 45 == 10 * 45
+    assert sol([(1, 1, 25), (12, 7, 235)], 12, 13)
+    assert all(F(3, 2) * x + 2 == y for x, y in [(-2, -1), (0, 2), (2, 5), (4, 8)])
+    assert all(-2 * x + 3 == y for x, y in [(-3, 9), (0, 3), (3, -3), (6, -9)])
+    assert 600 + 50 * 8 == 1000 == 1200 - 25 * 8
+    assert [3 * x + 2 * y <= 12 for x, y in [(4, 0), (0, 8), (2, 5), (-2, 10)]] == [True, False, False, False]
+    assert 2 + 3 >= 2 and 2 - 2 * 3 < 4 and 2 * 12 + 4 * 0 == 24 == 2 * 0 + 4 * 6
+    sysq = lambda x, y: y > x - 1 and y <= -2 * x + 5
+    assert [sysq(*q) for q in [(3, 1), (1, 2), (2, 4), (4, 3)]] == [False, True, False, False]
+    assert set(TEST_Q) == {(n, d) for n in LESSONS for d in range(1, len(LESSONS[n]["deck"]()) + 1)}
 
 
 # ================================================================ main
@@ -681,7 +783,8 @@ def with_daily(n, days):
         day.insert(3 if d == 1 else 1, DY.bell_slide(n, d))
         day.insert(1, DY.agenda_for(n, d))  # dated Today's Agenda first thing each day
         end = next((i for i, s in enumerate(day) if "Essential Question · Answered" in s), len(day))
-        day.insert(end, DY.exit_slide(n, d))
+        day.insert(end, test_slide(n, d))
+        day.insert(end + 1, DY.exit_slide(n, d))
         out.append(day)
     return out
 
