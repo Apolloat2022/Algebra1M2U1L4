@@ -350,7 +350,7 @@ def bell_pages(n, d, lesson_name):
 
 
 # ================================================================ printable sheets (general / 504 / IEP, each with key)
-def sheet(fname, what, n, items, key, kind=None):
+def sheet(fname, what, n, items, key, kind=None, sub=""):
     blocks = []
     for it in items:
         ch = it["choices"]
@@ -378,8 +378,8 @@ def sheet(fname, what, n, items, key, kind=None):
             f'<div class="top"><b>TOPIC 2</b> Systems of Linear Equations and Inequalities</div>'
             f'<div class="nm">Name ____________________________ &nbsp; Date __________</div>{ref}'
             f'<div class="{"one big" if kind else "grid"}">{"".join(blocks)}</div></body></html>')
-    src = OUT / what / f"{fname}.html"
-    src.parent.mkdir(exist_ok=True)
+    src = OUT / what / sub / f"{fname}.html"
+    src.parent.mkdir(parents=True, exist_ok=True)
     src.write_text(html, encoding="utf-8")
     subprocess.run([EDGE, "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={src.with_suffix('.pdf')}", src.as_uri()],
                    check=True, capture_output=True)
@@ -397,7 +397,7 @@ def write_sheets(n, d):
         sfx = f"-{kind}" if kind else ""
         for key in (False, True):
             k2 = "-ANSWER-KEY" if key else ""
-            sheet(f"M3T2-Bell-Work-{date}{sfx}{k2}", "BELL WORK", n, bell, key, kind)
+            sheet(f"M3T2-Bell-Work-{date}{sfx}{k2}", "BELL WORK", n, bell, key, kind, sub=date)
             sheet(f"M3T2-Exit-Ticket-{date}{sfx}{k2}", "EXIT TICKET", n, ex, key, kind)
 
 
