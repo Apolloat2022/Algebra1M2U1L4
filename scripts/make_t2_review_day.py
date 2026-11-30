@@ -400,7 +400,8 @@ def plan():
              after=["Sort exit tickets: who needs a reminders card or small-group seating tomorrow.", "Retakes Wed Nov 4: use the real test key's item analysis page."],
              note="The printed review mirrors the publisher End of Topic 2 Assessment item for item (same skill, format and order; new numbers).")
     html = PL.page(d).replace("Module 3, Topic 1", "Module 2, Topic 2")
-    src = OUT / "LESSON PLANS" / f"T2-Lesson-Plan-{DATE}.html"
+    src = OUT / "LESSON PLANS" / DATE / f"T2-Lesson-Plan-{DATE}.html"
+    src.parent.mkdir(parents=True, exist_ok=True)
     import fitz
     for size in ("9.3pt", "8.8pt", "8.3pt"):
         src.write_text(html.replace("font-size:9.3pt", f"font-size:{size}"), encoding="utf-8")
