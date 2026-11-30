@@ -303,7 +303,7 @@ def exit_slide(n, d):
         f'<p>{k}. {D.mq(it["short"])}</p>{ans(D.mq(it["answer"]), True)}' for k, it in enumerate(items, 1)) + "</div>"
     work = " ".join(f"{k}. {re.sub(r'\[\[|\]\]', '', it['work'])}." for k, it in enumerate(items, 1))
     return sec(f"Day {d} · Exit Ticket", "Show what you know", body,
-               f"Printed copy: EXIT TICKET/M3T2-Exit-Ticket-{DATES[n, d]}.pdf. Give about 8 minutes. Work: {work}")
+               f"Printed copy: EXIT TICKET/{DATES[n, d]}/M3T2-Exit-Ticket-{DATES[n, d]}.pdf. Give about 8 minutes. Work: {work}")
 
 
 def iep_bell(n, d):
@@ -322,7 +322,7 @@ def iep_exit(n, d):
                  else '<p class="small">' + " · ".join(A.mt(c) for c in it["choices"][:3]) + "</p>")
         cards.append(f'<div class="card"><p>{k}. {A.mt(it["short"])}</p><p class="small muted">Tip: {it["tip"]}</p>{extra}{A.ans(A.mt(it["answer"]))}</div>')
     return sec(f"Day {d} · Exit Ticket", "Show what you know", row(*cards, gap=18),
-               f"IEP exit ticket (EXIT TICKET/M3T2-Exit-Ticket-{DATES[n, d]}-IEP.pdf): a tip on each item, 3 answer choices on multiple choice, step frames.")
+               f"IEP exit ticket (EXIT TICKET/{DATES[n, d]}/M3T2-Exit-Ticket-{DATES[n, d]}-IEP.pdf): a tip on each item, 3 answer choices on multiple choice, step frames.")
 
 
 # ================================================================ online bell work (general, 504, IEP)
@@ -398,7 +398,7 @@ def write_sheets(n, d):
         for key in (False, True):
             k2 = "-ANSWER-KEY" if key else ""
             sheet(f"M3T2-Bell-Work-{date}{sfx}{k2}", "BELL WORK", n, bell, key, kind, sub=date)
-            sheet(f"M3T2-Exit-Ticket-{date}{sfx}{k2}", "EXIT TICKET", n, ex, key, kind)
+            sheet(f"M3T2-Exit-Ticket-{date}{sfx}{k2}", "EXIT TICKET", n, ex, key, kind, sub=date)
 
 
 # ================================================================ Today's Agenda slides (district pacing calendar, AHS)
