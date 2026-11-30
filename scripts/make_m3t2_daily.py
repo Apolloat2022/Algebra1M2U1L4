@@ -406,7 +406,7 @@ import agendas as AG
 
 BELL_ITEM = ("Bell Work", "Schoology → Bellwork folder (Wayground). Four warm-ups: start as soon as you sit down.")
 EXIT_ITEM = ("Exit Ticket", "Schoology → Mr. Pandey’s page. Three questions to show what you learned.")
-TEST_ITEM = ("Test-Style Question", "One question just like the Topic 2 test.")
+TEST_ITEM = ("Test-Style Question", "Schoology → Classwork folder. One question just like the Topic 2 test.")
 # (date key, weekday + date, eyebrow, middle items, closing line, color, lesson day or None)
 AGENDA = [
  ("Mon-11-30", "Monday, Nov 30", "🦃 Welcome back! Topic 2 starts today", [("Lesson 1: Using Graphing to Solve Systems", "Getting Started, Activities 1.1 and 1.2 (SE pp. 394–399).")], "New topic, fresh start. Let’s go! 🚀", "#0b6b3a", (1, 1)),

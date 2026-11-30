@@ -200,4 +200,4 @@ if __name__ == "__main__":
     assert 3.25 * 55 + 40 <= 220 < 3.25 * 56 + 40 and 3.25 * 16 + 40 == 92
     pw = sys.argv[1] if len(sys.argv) > 1 else None  # no password: lock later with lock_keys.py (DAILY_PW)
     W.pdf(html(), OUT, pw)
-    W.pdf(html(**NOV16), OUT.with_name("M3T1-Mon-11-16-Teaching-Script.pdf"), pw)
+    W.pdf(html(**NOV16), OUT.parent / "Mon-11-16" / "M3T1-Mon-11-16-Teaching-Script.pdf", pw)

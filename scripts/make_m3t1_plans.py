@@ -312,7 +312,8 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for d in DAYS:
         d = materials(d)
-        src = OUT / f"T1-Lesson-Plan-{d['file']}.html"
+        src = OUT / d["file"] / f"T1-Lesson-Plan-{d['file']}.html"
+        src.parent.mkdir(exist_ok=True)
         pdf = src.with_suffix(".pdf")
         for size in ("9.3pt", "8.8pt", "8.3pt", "7.9pt"):  # shrink until the plan fits on one page
             src.write_text(page(d).replace("font-size:9.3pt", f"font-size:{size}"), encoding="utf-8")
