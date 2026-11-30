@@ -252,6 +252,23 @@ EXIT = {
 
 
 def check():
+    F = __import__("fractions").Fraction
+    assert set(WB) == set(DATES) and all(len(lv) == 3 and all(len(qs) == 4 for _, qs in lv) for lv in WB.values())
+    sol = lambda eqs, x, y: all(a * x + b * y == c for a, b, c in eqs)
+    assert [2 * 4 + 3, -3 * 2 + 1, F(1, 2) * 6 - 2, 3 + 5] == [11, -5, 1, 8]
+    assert 2 * 3 - 1 == 5 and -1 + 4 != 2 and 3 * -2 == -6 and F(1, 2) * 4 + 1 != 2
+    assert sol([(-1, 1, -1), (1, 1, 3)], 2, 1) and sol([(-2, 1, 2), (-1, 1, 3)], 1, 4) and not sol([(-3, 1, 2), (-1, 1, -2)], 0, 2) and sol([(1, 1, 2), (2, -1, -5)], -1, 3)
+    assert sol([(-2, 1, 0), (1, 1, 9)], 3, 6) and sol([(-1, 1, 1), (2, 1, 10)], 3, 4) and sol([(1, -3, 0), (1, 1, 12)], 9, 3) and sol([(1, 1, 5), (-2, 1, -1)], 2, 3)
+    assert 5 * 3 + 2 == 17 and 2 * 3 + 3 * 2 == 12 and 4 * 5 - 2 * 10 == 0 and 3 * -4 + 2 == -4 - 6 and 4 * 4 - 3 == 2 * 4 + 5
+    assert sol([(1, 1, 10), (1, -1, 4)], 7, 3) and sol([(2, 1, 9), (3, -1, 11)], 4, 1) and sol([(1, 3, 7), (-1, 1, 1)], 1, 2) and sol([(4, -2, 6), (-4, 5, 3)], 3, 3)
+    assert sol([(1, 2, 5), (3, -1, 1)], 1, 2) and sol([(2, 3, 12), (1, -1, 1)], 3, 2) and sol([(3, 2, 8), (2, -3, 1)], 2, 1) and sol([(4, 3, 1), (2, 1, 1)], 1, -1)
+    assert sol([(1, 1, 20), (1, -1, 6)], 13, 7) and sol([(3, 2, 16), (1, 2, 8)], 4, 2) and sol([(-2, 1, 0), (3, 1, 25)], 5, 10) and sol([(2, 3, 13), (4, -3, -1)], 2, 3)
+    assert [0 > 1, 1 <= 2, 6 >= 6, 5 < 4] == [False, True, True, False] and [3 > 2, 0 <= -1, 4 >= 4, 1 < 3] == [True, False, True, True]
+    both1 = lambda x, y: y > x - 2 and y <= -x + 4
+    assert [both1(0, 0), both1(3, 2), both1(1, -1), both1(-2, 5)] == [True, False, False, True]
+    both2 = lambda x, y: x + y <= 6 and y >= 2 * x
+    assert [both2(1, 3), both2(2, 5), both2(0, 0), both2(3, 2)] == [True, False, True, False]
+    assert all(a * x == c and b * y == c for a, b, c, x, y in [(2, 3, 12, 6, 4), (5, 2, 20, 4, 10), (1, 4, 8, 8, 2), (3, 1, 9, 3, 9)])
     from fractions import Fraction as F
     for key, qs in BELL.items():
         assert len(qs) == 4 and all(len(set(q["choices"])) == 4 for q in qs), key
@@ -349,6 +366,84 @@ def bell_pages(n, d, lesson_name):
         (FOLDER[kind] / bell_href(n, d, kind)).write_text(t, encoding="utf-8")
 
 
+# ================================================================ whiteboard work: Level 1 / 2 / 3 pre-algebra boost (same routine as the M3T1 Nov 10-17 plan)
+# 5-10 minutes after bell work, on the side boards. Levels 1 and 2 are the pre-algebra the day's lesson needs; Level 3 bridges into it.
+WB = {
+ (1, 1): [("Level 1 · Find y", [("y = 2x + 3 when x = 4", "11"), ("y = −3x + 1 when x = 2", "−5"), ("y = ½x − 2 when x = 6", "1"), ("y = −x + 5 when x = −3", "8")]),
+          ("Level 2 · Slope and y-intercept", [("y = 4x − 7", "m = 4, b = −7"), ("y = −⅔x + 1", "m = −⅔, b = 1"), ("y = 5 − 2x", "m = −2, b = 5"), ("y = 3x", "m = 3, b = 0")]),
+          ("Level 3 · Words to y = mx + b", [("$20 fee plus $4 per month", "y = 4x + 20"), ("starts at 50, loses 3 each week", "y = −3x + 50"),
+                                              ("$12 per hour", "y = 12x"), ("$8 to start plus $2.50 per mile", "y = 2.5x + 8")])],
+ (1, 2): [("Level 1 · Is the point on the line?", [("y = 2x − 1 · (3, 5)", "2(3) − 1 = 5 → yes"), ("y = −x + 4 · (1, 2)", "−1 + 4 = 3, not 2 → no"),
+                                                    ("y = 3x · (−2, −6)", "3(−2) = −6 → yes"), ("y = ½x + 1 · (4, 2)", "2 + 1 = 3, not 2 → no")]),
+          ("Level 2 · Get y alone", [("2x + y = 7", "y = −2x + 7"), ("x − y = 3", "y = x − 3"), ("3x + 3y = 12", "y = −x + 4"), ("4x − 2y = 6", "y = 2x − 3")]),
+          ("Level 3 · Is it on BOTH lines?", [("(2, 1) · y = x − 1 and y = −x + 3", "1 = 1 and 1 = 1 → yes"), ("(1, 4) · y = 2x + 2 and y = x + 3", "4 = 4 and 4 = 4 → yes"),
+                                               ("(0, 2) · y = 3x + 2 and y = x − 2", "2 = 2 but −2 ≠ 2 → no"), ("(−1, 3) · x + y = 2 and 2x − y = −5", "2 = 2 and −5 = −5 → yes")])],
+ (2, 1): [("Level 1 · Simplify", [("3x + 2(x + 1)", "5x + 2"), ("2x − (x − 4)", "x + 4"), ("4(2y) + y", "9y"), ("x + 3(2x − 1)", "7x − 3")]),
+          ("Level 2 · Solve", [("5x + 2 = 17", "x = 3"), ("2x + 3(x − 1) = 12", "5x − 3 = 12 → x = 3"), ("4x − 2(x + 5) = 0", "2x − 10 = 0 → x = 5"), ("3x + 2 = x − 6", "2x = −8 → x = −4")]),
+          ("Level 3 · Substitute, then solve", [("y = 2x and x + y = 9", "x + 2x = 9 → (3, 6)"), ("y = x + 1 and 2x + y = 10", "3x + 1 = 10 → (3, 4)"),
+                                                 ("x = 3y and x + y = 12", "4y = 12 → (9, 3)"), ("y = −x + 5 and y = 2x − 1", "−x + 5 = 2x − 1 → (2, 3)")])],
+ (2, 2): [("Level 1 · Get x or y alone", [("x + 4y = 10 · x =", "x = 10 − 4y"), ("y − 3x = 2 · y =", "y = 3x + 2"), ("2x + y = −1 · y =", "y = −2x − 1"), ("x − 5y = 0 · x =", "x = 5y")]),
+          ("Level 2 · How many solutions?", [("3x + 2 = 3x + 2", "2 = 2 true → infinitely many"), ("2x + 5 = 2x − 1", "5 = −1 false → none"),
+                                              ("4x − 3 = 2x + 5", "one: x = 4"), ("−(x − 2) = −x + 2", "same both sides → infinitely many")]),
+          ("Level 3 · Write the system", [("40 tickets: adults $5, students $3, $160 total", "x + y = 40 and 5x + 3y = 160"),
+                                           ("Two numbers add to 25; one is 7 more than the other", "x + y = 25 and y = x + 7"),
+                                           ("12 items: pens $2, pencils $1, $17 total", "x + y = 12 and 2x + y = 17"),
+                                           ("Perimeter 30; length is twice the width", "2l + 2w = 30 and l = 2w")])],
+ (3, 1): [("Level 1 · Add the expressions", [("(3x + 2y) + (x − 2y)", "4x"), ("(5x − y) + (−5x + 3y)", "2y"), ("(2x + 4y) + (3x − 4y)", "5x"), ("(−x + 6y) + (x + y)", "7y")]),
+          ("Level 2 · Multiply EVERY term", [("2(x + 3y = 5)", "2x + 6y = 10"), ("−3(2x − y = 4)", "−6x + 3y = −12"), ("4(−x + 2y = 1)", "−4x + 8y = 4"), ("−1(3x + 5y = −2)", "−3x − 5y = 2")]),
+          ("Level 3 · Add to eliminate, then solve", [("x + y = 10 and x − y = 4", "2x = 14 → (7, 3)"), ("2x + y = 9 and 3x − y = 11", "5x = 20 → (4, 1)"),
+                                                       ("x + 3y = 7 and −x + y = 1", "4y = 8 → (1, 2)"), ("4x − 2y = 6 and −4x + 5y = 3", "3y = 9 → (3, 3)")])],
+ (3, 2): [("Level 1 · Least common multiple", [("3 and 4", "12"), ("2 and 5", "10"), ("6 and 4", "12"), ("3 and 9", "9")]),
+          ("Level 2 · Multiply to make opposites", [("2x and −6x", "×3 the first: 6x and −6x"), ("3y and 4y", "×4 and ×(−3): 12y and −12y"),
+                                                     ("5x and 10x", "×(−2) the first: −10x and 10x"), ("2y and −3y", "×3 and ×2: 6y and −6y")]),
+          ("Level 3 · Multiply, add, solve", [("x + 2y = 5 and 3x − y = 1", "×2 the second: 7x = 7 → (1, 2)"), ("2x + 3y = 12 and x − y = 1", "×3 the second: 5x = 15 → (3, 2)"),
+                                               ("3x + 2y = 8 and 2x − 3y = 1", "×3 and ×2: 13x = 26 → (2, 1)"), ("4x + 3y = 1 and 2x + y = 1", "×(−3) the second: −2x = −2 → (1, −1)")])],
+ (3, 3): [("Level 1 · Words to equations", [("The sum of x and y is 20.", "x + y = 20"), ("x is 3 less than y.", "x = y − 3"),
+                                             ("5 times x plus 2 times y is 40.", "5x + 2y = 40"), ("Twice y equals x.", "2y = x")]),
+          ("Level 2 · Best method?", [("y = 3x − 1 and 2x + y = 9", "substitution (y is alone)"), ("2x + 5y = 7 and 3x − 5y = 8", "linear combinations (5y and −5y)"),
+                                       ("y = x + 2 and y = −x + 6", "substitution or graphing"), ("3x + 4y = 10 and 5x + 2y = 12", "linear combinations (×(−2) the second)")]),
+          ("Level 3 · Solve any way", [("x + y = 20 and x − y = 6", "(13, 7)"), ("3x + 2y = 16 and x + 2y = 8", "subtract: 2x = 8 → (4, 2)"),
+                                        ("y = 2x and 3x + y = 25", "5x = 25 → (5, 10)"), ("2x + 3y = 13 and 4x − 3y = −1", "6x = 12 → (2, 3)")])],
+ (4, 1): [("Level 1 · True or false?", [("3 > −2", "true"), ("−5 ≥ −5", "true"), ("2(3) + 1 < 7", "7 < 7 false"), ("−4 ≤ −6", "false")]),
+          ("Level 2 · Test the point", [("y > 2x + 1 · (0, 0)", "0 > 1 false"), ("y ≤ −x + 3 · (1, 1)", "1 ≤ 2 true"),
+                                         ("2x + 3y ≥ 6 · (3, 0)", "6 ≥ 6 true"), ("x − y < 4 · (5, 0)", "5 < 4 false")]),
+          ("Level 3 · Solid or dashed? Above or below?", [("y > x + 2", "dashed, shade above"), ("y ≤ −2x + 1", "solid, shade below"),
+                                                           ("y ≥ ½x − 3", "solid, shade above"), ("y < 4", "dashed, shade below")])],
+ (4, 2): [("Level 1 · Words to symbols", [("at least 20", "≥ 20"), ("no more than 50", "≤ 50"), ("fewer than 8", "< 8"), ("more than 100", "> 100")]),
+          ("Level 2 · Get y alone (watch the flip)", [("2x + y ≤ 6", "y ≤ −2x + 6"), ("x − y > 3", "−y > −x + 3 → y < x − 3"),
+                                                       ("3x + 2y ≥ 8", "y ≥ −1.5x + 4"), ("−2y < 4x + 6", "y > −2x − 3")]),
+          ("Level 3 · Write the inequality", [("Adults $5, children $3, at most $60", "5x + 3y ≤ 60"), ("2-point and 3-point shots, at least 30 points", "2x + 3y ≥ 30"),
+                                               ("Bracelets $4, necklaces $10, more than $200", "4x + 10y > 200"), ("Two classes, fewer than 25 students in all", "x + y < 25")])],
+ (5, 1): [("Level 1 · Test the point", [("y > x · (2, 3)", "3 > 2 true"), ("y ≤ 2x − 1 · (0, 0)", "0 ≤ −1 false"), ("x + y ≥ 4 · (2, 2)", "4 ≥ 4 true"), ("y < −x · (−3, 1)", "1 < 3 true")]),
+          ("Level 2 · Solid or dashed? Above or below?", [("y ≥ 3x − 2", "solid, above"), ("y < −½x + 4", "dashed, below"),
+                                                           ("x + y > 5", "y > −x + 5: dashed, above"), ("2x − y ≥ 4", "y ≤ 2x − 4: solid, below")]),
+          ("Level 3 · In BOTH? y > x − 2 and y ≤ −x + 4", [("(0, 0)", "0 > −2 and 0 ≤ 4 → yes"), ("(3, 2)", "2 > 1 but 2 ≤ 1 is false → no"),
+                                                           ("(1, −1)", "−1 > −1 is false → no"), ("(−2, 5)", "5 > −4 and 5 ≤ 6 → yes")])],
+ (5, 2): [("Level 1 · Can it be negative?", [("number of tickets", "no: x ≥ 0"), ("temperature", "yes"), ("hours worked", "no: x ≥ 0"), ("bank balance", "yes")]),
+          ("Level 2 · Find both intercepts", [("2x + 3y = 12", "(6, 0) and (0, 4)"), ("5x + 2y = 20", "(4, 0) and (0, 10)"), ("x + 4y = 8", "(8, 0) and (0, 2)"), ("3x + y = 9", "(3, 0) and (0, 9)")]),
+          ("Level 3 · Write the system", [("At most 10 shirts and pants; shirts $15, pants $25; at most $200", "x + y ≤ 10 and 15x + 25y ≤ 200"),
+                                           ("At least 3 adults; at most 12 people in all", "a ≥ 3 and a + c ≤ 12"),
+                                           ("At least 20 treats; cookies 2 min, cakes 10 min; at most 120 min", "x + y ≥ 20 and 2x + 10y ≤ 120"),
+                                           ("$8 and $12 an hour; at least $100; at most 10 hours", "8x + 12y ≥ 100 and x + y ≤ 10")])],
+ (5, 3): [("Level 1 · Get y alone", [("x + y ≥ 3", "y ≥ −x + 3"), ("2x + y < 5", "y < −2x + 5"), ("−y ≤ x", "y ≥ −x"), ("3x − y > 6", "y < 3x − 6")]),
+          ("Level 2 · Name the inequality", [("dashed y = x, shaded above", "y > x"), ("solid y = −2x + 1, shaded below", "y ≤ −2x + 1"),
+                                              ("dashed y = 3, shaded below", "y < 3"), ("solid x = −1, shaded right", "x ≥ −1")]),
+          ("Level 3 · In BOTH? x + y ≤ 6 and y ≥ 2x", [("(1, 3)", "4 ≤ 6 and 3 ≥ 2 → yes"), ("(2, 5)", "7 ≤ 6 is false → no"),
+                                                       ("(0, 0)", "0 ≤ 6 and 0 ≥ 0 → yes (solid lines)"), ("(3, 2)", "2 ≥ 6 is false → no")])],
+}
+WB_ITEM = ("Whiteboard Work", "Level 1 → 2 → 3 on your whiteboard (5–10 min).")
+
+
+def whiteboard_slide(n, d):
+    esc = lambda s: s.replace("<", "&lt;").replace(">", "&gt;")
+    cols = [D.card(t, '<ol type="a" style="font-size:22px;margin:0;padding-left:28px">' + "".join(f"<li>{esc(q)}</li>" for q, _ in qs) + "</ol>")
+            for t, qs in WB[n, d]]
+    keys = " · ".join(f"{t}: " + "; ".join(f"{chr(97 + i)}. {a}" for i, (_, a) in enumerate(qs)) for t, qs in WB[n, d])
+    return D.sec(f"Day {d} · Whiteboard Work · 5–10 min", "✏️ Start at Level 1. Show every step.", D.row(*cols, gap=20),
+                 "Right after bell work, on the side boards. Everyone starts at Level 1; move up when you get them right. "
+                 "Level 3 leads into today's lesson. Answers. " + esc(keys))
+
+
 # ================================================================ printable sheets (general / 504 / IEP, each with key)
 def sheet(fname, what, n, items, key, kind=None, sub=""):
     blocks = []
@@ -404,8 +499,8 @@ def write_sheets(n, d):
 # ================================================================ Today's Agenda slides (district pacing calendar, AHS)
 import agendas as AG
 
-BELL_ITEM = ("Bell Work", "Schoology → Bellwork folder (Wayground). Four warm-ups: start as soon as you sit down.")
-EXIT_ITEM = ("Exit Ticket", "Schoology → Mr. Pandey’s page. Three questions to show what you learned.")
+BELL_ITEM = ("Bell Work", "Schoology → Bellwork folder (Wayground). Start right away.")
+EXIT_ITEM = ("Exit Ticket", "Schoology → Mr. Pandey’s page.")
 TEST_ITEM = ("Test-Style Question", "Schoology → Classwork folder. Practice a question in the Topic 2 test format.")
 # (date key, weekday + date, eyebrow, middle items, closing line, color, lesson day or None)
 AGENDA = [
@@ -440,7 +535,7 @@ TEST_DAY = {"Wed-01-13": "🪑 Walk in and take your seat quickly."}
 
 def agenda_slide(i):
     key, long, eyebrow, mid, end, color, lesson = AGENDA[i]
-    items = [BELL_ITEM] + mid + [TEST_ITEM, EXIT_ITEM] if lesson else mid
+    items = [BELL_ITEM, WB_ITEM] + mid + [TEST_ITEM, EXIT_ITEM] if lesson else mid
     return AG.slide(eyebrow, f"📅 Today’s Agenda · {long}", items, end, color,
                     "Leave this up as students walk in. Same for all periods." + (" Bell work and exit ticket are in this deck." if lesson else ""),
                     TEST_DAY.get(key, AG.FIRST))

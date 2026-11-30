@@ -703,6 +703,7 @@ def deck_iep(n):
     for d in sorted(a["skills"]):
         out.append(DY.agenda_for(n, d))
         out.append(DY.iep_bell(n, d))
+        out.append(DY.whiteboard_slide(n, d))
         out.append(chart)
         for skill in a["skills"][d]:
             out += iep_skill(d, *skill)
@@ -781,6 +782,7 @@ def with_daily(n, days):
     for d, day in enumerate(days, 1):
         day = list(day)
         day.insert(3 if d == 1 else 1, DY.bell_slide(n, d))
+        day.insert(4 if d == 1 else 2, DY.whiteboard_slide(n, d))  # Level 1/2/3 boost right after bell work
         day.insert(1, DY.agenda_for(n, d))  # dated Today's Agenda first thing each day
         end = next((i for i, s in enumerate(day) if "Essential Question · Answered" in s), len(day))
         day.insert(end, test_slide(n, d))
