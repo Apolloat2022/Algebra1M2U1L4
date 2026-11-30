@@ -175,7 +175,7 @@ TEST_Q = {
 
 def test_slide(n, d):
     body, work = TEST_Q[n, d]
-    return sec(f"Day {d} · Test-Style Question", "Test-style question: just like the Topic 2 test", body,
+    return sec(f"Day {d} · Test-Style Question", "Test-style question: practice the Topic 2 test format", body,
                "One question a day in the same format as the Topic 2 test (new numbers, never the real test item). "
                "Give 3–4 minutes on their own, then reveal the answer. Work: " + work)
 
