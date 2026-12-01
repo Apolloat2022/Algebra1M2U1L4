@@ -667,19 +667,25 @@ def lock_pdf(pdf, pw):
     tmp.replace(pdf)
 
 
+OLD_REVIEWS = [  # (folder, online page prefix, PDF folder, PDF prefix, title) built by make_m3t2_review.py / make_semester_review.py
+    (ROOT / "Module 3 topic 2", "m3t2-review", ROOT / "Module 3 topic 2" / "REVIEW", "T2-Review", "Topic 2 Review"),
+    (ROOT / "Semester Exam Review", "semester-exam-review", ROOT / "Semester Exam Review", "Semester-Review", "Semester Exam Review"),
+]
+
+
 def lock_old_review(pw):
-    """The Jan 12 In Class / At Home review (make_m3t2_review.py) gets the same password. Re-run after rebuilding it."""
-    m = ROOT / "Module 3 topic 2"
-    for s in ("in-class", "at-home"):
-        for path in (m / f"m3t2-review-{s}.html", ROOT / "IEP" / f"m3t2-review-{s}-IEP.html",
-                     ROOT / "Section 504" / f"m3t2-review-{s}-504.html"):
-            if "const D=" not in path.read_text(encoding="utf-8"):
-                lock_page(path, pw, "Topic 2 Review")
-            assert "<html" in unlock_check(path, pw).lower()
-    for s in ("In-Class", "At-Home"):
-        for v in ("", "-504", "-IEP"):
-            lock_pdf(m / "REVIEW" / f"T2-Review-{s}{v}.pdf", pw)
-    print("old review locked")
+    """The In Class / At Home reviews get the same password. Re-run after rebuilding them (already-locked files are skipped)."""
+    for folder, page, pdfdir, pdf, title in OLD_REVIEWS:
+        for s in ("in-class", "at-home"):
+            for path in (folder / f"{page}-{s}.html", ROOT / "IEP" / f"{page}-{s}-IEP.html",
+                         ROOT / "Section 504" / f"{page}-{s}-504.html"):
+                if "const D=" not in path.read_text(encoding="utf-8"):
+                    lock_page(path, pw, title)
+                assert "<html" in unlock_check(path, pw).lower()
+        for s in ("In-Class", "At-Home"):
+            for v in ("", "-504", "-IEP"):
+                lock_pdf(pdfdir / f"{pdf}-{s}{v}.pdf", pw)
+        print(title, "locked")
 
 
 def check():
