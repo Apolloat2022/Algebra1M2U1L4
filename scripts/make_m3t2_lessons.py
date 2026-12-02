@@ -208,7 +208,7 @@ def classwork_pages(n, d):
     name = cw_href(n, d)
     DY.MP.page(name, f"Topic 2 Lesson {n} Day {d} Classwork · Test-Style Questions", f"Module 3 · Topic 2 · Lesson {n} · Day {d} · Classwork",
                "Classwork: Test-Style Questions", "Work each question on paper, then pick your answer. "
-               "You will see right away if it is correct and why. This is practice: nothing is graded.", "homework", qs)
+               "Click A, B, C or D. A wrong pick says Incorrect: try again. The right pick says Correct and explains why. This is practice: nothing is graded.", "homework", qs)
     s = (OUT / name).read_text(encoding="utf-8").replace('mode: "homework"', 'mode: "practice"', 1)
     (OUT / name).write_text(s, encoding="utf-8")
     for kind, accom in (("504", {"readAloud": True}), ("IEP", {"readAloud": True, "choices": 3})):
@@ -228,7 +228,7 @@ def test_slide(n, d):
         ch = q["choices"][1:]; ch.insert(q["at"], q["choices"][0])
         body, _ = mcq(A.mt(q["q"]), [A.mt(c) for c in ch], q.get("letters", "ABCD"), q["at"], "")
         out += sec(f"Day {d} · Classwork {i} of {len(CLASSWORK[n, d])}", f"Classwork: test-style question {i}", body,
-                   f"Classwork, also online with no grading ({cw_href(n, d)}): each pick shows Correct or Incorrect and why. "
+                   f"Classwork, also online with no grading ({cw_href(n, d)}): wrong pick says Incorrect (try again), right pick says Correct with the why. "
                    "Look-alike of the Topic 2 test format, never the real item. Give 3–4 minutes, then reveal the answer. Why: "
                    + re.sub(r"\[\[|\]\]", "", q["why"]))
     return out

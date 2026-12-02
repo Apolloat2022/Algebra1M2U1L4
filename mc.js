@@ -100,7 +100,15 @@
   }
 
   list.addEventListener("change", e => {
-    if (mode === "homework" || practice) grade(e.target.closest("fieldset"), +e.target.name.slice(1));
+    if (practice) {  // wrong pick: "Incorrect", try again (answer stays hidden); right pick: "Correct" + why, question locks
+      const fs = e.target.closest("fieldset"), n = +e.target.name.slice(1), why = fs.querySelector(".why");
+      fs.querySelectorAll(".choice").forEach(c => c.classList.remove("wrong"));
+      if (e.target.value === "0") return grade(fs, n);
+      e.target.parentElement.classList.add("wrong");
+      why.innerHTML = '<b class="no">Incorrect.</b> Try again.'; why.hidden = false;
+      return;
+    }
+    if (mode === "homework") grade(e.target.closest("fieldset"), +e.target.name.slice(1));
     update();
   });
 
