@@ -1,6 +1,7 @@
 // Multiple-choice engine shared by the bell work, homework and quiz pages.
-// Each page sets window.MC = {mode: "homework" | "quiz", questions: [{q, choices, why, se?, extra?, letters?}]};
+// Each page sets window.MC = {mode: "homework" | "quiz" | "practice", questions: [{q, choices, why, se?, extra?, letters?}]};
 // `extra` is optional HTML (such as a data table) shown under the question; `letters` (such as "FGHJ") replaces "ABCD".
+// "practice" = classwork: each pick is checked right away with the explanation; no name box, no score, nothing sent.
 // The first choice is always the correct one; choices are shuffled on screen.
 // Math goes inside [[ ]] and gets the math font, with every letter (always a variable) italic.
 // Optional `accom` (IEP / 504 pages): {keep: [question indices], choices: n (drop trailing distractors),
@@ -8,6 +9,7 @@
 (function () {
   document.querySelector(".wrap").insertAdjacentHTML("afterbegin", '<a class="home" href="../index.html">← Home</a>');
   const { mode, accom = {} } = window.MC;
+  const practice = mode === "practice";
   const all = window.MC.questions.map((item, i) => ({ ...item, ...(accom.add || [])[i] }));
   const questions = (accom.keep ? accom.keep.map(i => all[i]) : all)
     .map(item => accom.choices ? { ...item, choices: item.choices.slice(0, accom.choices) } : item);
@@ -19,11 +21,11 @@
   // Sign-in box (first name, last initial, period, remembered on this device); a finished attempt goes to /api/scores.
   const mem = { get(k) { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
   document.querySelector("label.name")?.remove();
-  list.insertAdjacentHTML("beforebegin", `<div class="card who"><b>Your name and class period</b> <span class="muted">(your score goes to your teacher)</span>
+  if (!practice) list.insertAdjacentHTML("beforebegin", `<div class="card who"><b>Your name and class period</b> <span class="muted">(your score goes to your teacher)</span>
     <div class="whorow"><label class="name">First name <input id="first" autocomplete="given-name" maxlength="24"></label>
     <label class="name">Last initial <input id="initial" maxlength="1"></label>
     <label class="name">Period <select id="period"><option value="">Pick</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option>${n}</option>`).join("")}</select></label></div></div>`);
-  const who = ["first", "initial", "period"].map(id => document.getElementById(id));
+  const who = practice ? [] : ["first", "initial", "period"].map(id => document.getElementById(id));
   // finished but not sent yet (name was blank)? filling in the last box sends the score by itself
   who.forEach(el => { el.value = mem.get("mc-" + el.id); el.addEventListener("change", () => { mem.set("mc-" + el.id, el.value.trim()); if (attempt && !sent) send(); }); });
   result.insertAdjacentHTML("afterend", '<p id="saved" class="card" hidden></p>');
@@ -82,6 +84,7 @@
   const answered = () => list.querySelectorAll("input:checked").length;
 
   function update() {
+    if (practice) return;
     const done = answered(), total = questions.length;
     if (mode === "homework") {
       const right = list.querySelectorAll("fieldset:disabled input:checked[value='0']").length;
@@ -97,7 +100,7 @@
   }
 
   list.addEventListener("change", e => {
-    if (mode === "homework") grade(e.target.closest("fieldset"), +e.target.name.slice(1));
+    if (mode === "homework" || practice) grade(e.target.closest("fieldset"), +e.target.name.slice(1));
     update();
   });
 

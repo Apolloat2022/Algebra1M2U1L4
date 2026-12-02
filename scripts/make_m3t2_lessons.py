@@ -173,23 +173,50 @@ TEST_Q = {
 }
 
 
-# Extra classwork: more look-alike test questions after the day's test-style question.
+# Extra classwork: look-alike test questions, all multiple choice. Shown on slides after the day's test-style question and
+# as an online practice page (mc.js "practice" mode: checked on each pick, Correct + why, no score sent).
+# choices[0] is right (the mc.js rule); `at` is where the right answer sits on the slide.
 CLASSWORK = {
  (2, 1): [
-  mcq("Which ordered pair is the solution to the system?<br>" + mt("y = 2x − 5") + "<br>" + mt("y = −x + 7"),
-      [mt("(3, 4)"), mt("(4, 3)"), mt("(2, −1)"), mt("(6, 1)")], "FGHJ", 1,
-      "Substitute: 2x − 5 = −x + 7 → 3x = 12 → x = 4, y = −4 + 7 = 3. "
-      "F swaps x and y; H works only in the first equation; J works only in the second."),
-  opq("What is the value of " + mt("x") + " in the solution to the system of equations?<br>" + mt("x = 3y − 1") + "<br>" + mt("2x + y = 12"),
-      mt("x = 5"),
-      "Substitute: 2(3y − 1) + y = 12 → 7y − 2 = 12 → y = 2. Then x = 3(2) − 1 = 5. Students who answer 2 found y, not x."),
-  opq("Rental A charges $40 plus $0.25 per mile. Rental B charges $25 plus $0.40 per mile. "
-      "Write a system of equations and use substitution to find the number of miles for which the costs are equal. What is that cost?",
-      "100 miles, $65",
-      "y = 40 + 0.25x and y = 25 + 0.40x. Substitute: 40 + 0.25x = 25 + 0.40x → 15 = 0.15x → x = 100. "
-      "Check: 40 + 25 = 65 and 25 + 40 = 65."),
+  {"q": "Which ordered pair is the solution to the system? [[y = 2x − 5]] and [[y = −x + 7]]",
+   "choices": ["[[(4, 3)]]", "[[(3, 4)]]", "[[(2, −1)]]", "[[(6, 1)]]"], "letters": "FGHJ", "at": 1,
+   "why": "Both equations equal [[y]], so set them equal: [[2x − 5 = −x + 7]] → [[3x = 12]] → [[x = 4]]. "
+          "Then [[y = −(4) + 7 = 3]]. Check in both: [[2(4) − 5 = 3]] ✓ and [[−4 + 7 = 3]] ✓. "
+          "[[(3, 4)]] swaps [[x]] and [[y]]; [[(2, −1)]] works only in the first equation; [[(6, 1)]] works only in the second."},
+  {"q": "What is the value of [[x]] in the solution to the system? [[x = 3y − 1]] and [[2x + y = 12]]",
+   "choices": ["[[x = 5]]", "[[x = 2]]", "[[x = 3]]", "[[x = 11]]"], "at": 2,
+   "why": "Replace [[x]] with [[3y − 1]]: [[2(3y − 1) + y = 12]] → [[6y − 2 + y = 12]] → [[7y = 14]] → [[y = 2]]. "
+          "Then [[x = 3(2) − 1 = 5]]. Check: [[2(5) + 2 = 12]] ✓. The question asks for [[x]]: 2 is the value of [[y]]."},
+  {"q": "Rental A charges $40 plus $0.25 per mile. Rental B charges $25 plus $0.40 per mile. "
+        "For how many miles do the two rentals cost the same, and what is that cost?",
+   "choices": ["100 miles, $65", "15 miles, $43.75", "65 miles, $100", "100 miles, $40"], "letters": "FGHJ", "at": 3,
+   "why": "Write each cost: [[y = 40 + 0.25x]] and [[y = 25 + 0.40x]]. Substitute: [[40 + 0.25x = 25 + 0.40x]] → [[15 = 0.15x]] → [[x = 100]] miles. "
+          "Cost: [[40 + 0.25(100) = 65]] and [[25 + 0.40(100) = 65]], so both cost $65 at 100 miles."},
  ],
 }
+
+
+def cw_href(n, d, kind=None):
+    return f"m3t2-lesson{n}-classwork-day{d}{'-' + kind if kind else ''}.html"
+
+
+def classwork_pages(n, d):
+    """Online classwork: general, 504 (read aloud) and IEP (read aloud, 3 choices). No score is sent."""
+    import json
+    qs = [{k: q[k] for k in ("q", "choices", "why", "letters") if k in q} for q in CLASSWORK[n, d]]
+    DY.MP.OUT = OUT
+    name = cw_href(n, d)
+    DY.MP.page(name, f"Topic 2 Lesson {n} Day {d} Classwork · Test-Style Questions", f"Module 3 · Topic 2 · Lesson {n} · Day {d} · Classwork",
+               "Classwork: Test-Style Questions", "Work each question on paper, then pick your answer. "
+               "You will see right away if it is correct and why. This is practice: nothing is graded.", "homework", qs)
+    s = (OUT / name).read_text(encoding="utf-8").replace('mode: "homework"', 'mode: "practice"', 1)
+    (OUT / name).write_text(s, encoding="utf-8")
+    for kind, accom in (("504", {"readAloud": True}), ("IEP", {"readAloud": True, "choices": 3})):
+        t = s.replace("</title>", f" · {LABEL[kind]}</title>", 1).replace('<div class="wrap">', '<div class="wrap big">', 1)
+        t = re.sub(r'(<p class="eyebrow">.*?)</p>', lambda m: f"{m.group(1)} · {LABEL[kind]} Version</p>", t, count=1)
+        t = t.replace('</script>\n<script src="../mc.js">', f'window.MC.accom = {json.dumps(accom)};\n</script>\n<script src="../mc.js">')
+        assert "window.MC.accom" in t
+        (FOLDER[kind] / cw_href(n, d, kind)).write_text(t, encoding="utf-8")
 
 
 def test_slide(n, d):
@@ -197,10 +224,13 @@ def test_slide(n, d):
     out = sec(f"Day {d} · Test-Style Question", "Test-style question: practice the Topic 2 test format", body,
               "One question a day in the same format as the Topic 2 test (new numbers, never the real test item). "
               "Give 3–4 minutes on their own, then reveal the answer. Work: " + work)
-    for i, (body, work) in enumerate(CLASSWORK.get((n, d), []), 1):
+    for i, q in enumerate(CLASSWORK.get((n, d), []), 1):
+        ch = q["choices"][1:]; ch.insert(q["at"], q["choices"][0])
+        body, _ = mcq(A.mt(q["q"]), [A.mt(c) for c in ch], q.get("letters", "ABCD"), q["at"], "")
         out += sec(f"Day {d} · Classwork {i} of {len(CLASSWORK[n, d])}", f"Classwork: test-style question {i}", body,
-                   "Classwork (also in Schoology → Classwork). Look-alike of the Topic 2 test format, never the real item. "
-                   "Give 3–4 minutes, then reveal the answer. Work: " + work)
+                   f"Classwork, also online with no grading ({cw_href(n, d)}): each pick shows Correct or Incorrect and why. "
+                   "Look-alike of the Topic 2 test format, never the real item. Give 3–4 minutes, then reveal the answer. Why: "
+                   + re.sub(r"\[\[|\]\]", "", q["why"]))
     return out
 
 
@@ -834,6 +864,8 @@ def build(n):
         p_.write_text(html, encoding="utf-8")
         print(p_.name, len(slides), "slides"); pptx(p_)
     for d in range(1, len(days) + 1):
+        if (n, d) in CLASSWORK:
+            classwork_pages(n, d)
         DY.bell_pages(n, d, info["name"])
         if "--no-sheets" not in sys.argv:  # sheets rebuild unlocked: rerun lock_keys.py after
             DY.write_sheets(n, d)
