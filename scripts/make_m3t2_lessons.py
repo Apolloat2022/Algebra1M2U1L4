@@ -173,11 +173,35 @@ TEST_Q = {
 }
 
 
+# Extra classwork: more look-alike test questions after the day's test-style question.
+CLASSWORK = {
+ (2, 1): [
+  mcq("Which ordered pair is the solution to the system?<br>" + mt("y = 2x − 5") + "<br>" + mt("y = −x + 7"),
+      [mt("(3, 4)"), mt("(4, 3)"), mt("(2, −1)"), mt("(6, 1)")], "FGHJ", 1,
+      "Substitute: 2x − 5 = −x + 7 → 3x = 12 → x = 4, y = −4 + 7 = 3. "
+      "F swaps x and y; H works only in the first equation; J works only in the second."),
+  opq("What is the value of " + mt("x") + " in the solution to the system of equations?<br>" + mt("x = 3y − 1") + "<br>" + mt("2x + y = 12"),
+      mt("x = 5"),
+      "Substitute: 2(3y − 1) + y = 12 → 7y − 2 = 12 → y = 2. Then x = 3(2) − 1 = 5. Students who answer 2 found y, not x."),
+  opq("Rental A charges $40 plus $0.25 per mile. Rental B charges $25 plus $0.40 per mile. "
+      "Write a system of equations and use substitution to find the number of miles for which the costs are equal. What is that cost?",
+      "100 miles, $65",
+      "y = 40 + 0.25x and y = 25 + 0.40x. Substitute: 40 + 0.25x = 25 + 0.40x → 15 = 0.15x → x = 100. "
+      "Check: 40 + 25 = 65 and 25 + 40 = 65."),
+ ],
+}
+
+
 def test_slide(n, d):
     body, work = TEST_Q[n, d]
-    return sec(f"Day {d} · Test-Style Question", "Test-style question: practice the Topic 2 test format", body,
-               "One question a day in the same format as the Topic 2 test (new numbers, never the real test item). "
-               "Give 3–4 minutes on their own, then reveal the answer. Work: " + work)
+    out = sec(f"Day {d} · Test-Style Question", "Test-style question: practice the Topic 2 test format", body,
+              "One question a day in the same format as the Topic 2 test (new numbers, never the real test item). "
+              "Give 3–4 minutes on their own, then reveal the answer. Work: " + work)
+    for i, (body, work) in enumerate(CLASSWORK.get((n, d), []), 1):
+        out += sec(f"Day {d} · Classwork {i} of {len(CLASSWORK[n, d])}", f"Classwork: test-style question {i}", body,
+                   "Classwork (also in Schoology → Classwork). Look-alike of the Topic 2 test format, never the real item. "
+                   "Give 3–4 minutes, then reveal the answer. Work: " + work)
+    return out
 
 
 def eq_done(q, points, notes="Have students answer the Essential Question on the lesson opener page."):
@@ -772,6 +796,7 @@ def check():
     assert 2 + 3 >= 2 and 2 - 2 * 3 < 4 and 2 * 12 + 4 * 0 == 24 == 2 * 0 + 4 * 6
     sysq = lambda x, y: y > x - 1 and y <= -2 * x + 5
     assert [sysq(*q) for q in [(3, 1), (1, 2), (2, 4), (4, 3)]] == [False, True, False, False]
+    assert 2 * 4 - 5 == 3 == -4 + 7 and 2 * (3 * 2 - 1) + 2 == 12 and 40 + 0.25 * 100 == 65 == 25 + 0.40 * 100
     assert set(TEST_Q) == {(n, d) for n in LESSONS for d in range(1, len(LESSONS[n]["deck"]()) + 1)}
 
 
