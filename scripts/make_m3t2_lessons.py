@@ -219,6 +219,24 @@ def classwork_pages(n, d):
         (FOLDER[kind] / cw_href(n, d, kind)).write_text(t, encoding="utf-8")
 
 
+PICK = ("display:block;width:100%;text-align:left;font:inherit;font-size:24px;padding:8px 16px;border-radius:10px;"
+        "border:2px solid #b8c2dc;background:#fff;color:inherit;cursor:pointer")
+# Clickable A-D on classwork slides. Capture phase + stopPropagation so a pick does not advance the slide.
+PICK_JS = """<script>document.addEventListener('click', e => {
+  const b = e.target.closest('.pick'); if (!b) return; e.stopPropagation();
+  const box = b.parentElement, fb = box.parentElement.querySelector('.fb'); if (box.dataset.done) return;
+  box.querySelectorAll('.pick').forEach(x => { if (x.dataset.ok === '0') x.style.cssText += ';background:#fff;border-color:#b8c2dc'; });
+  if (b.dataset.ok === '1') {
+    b.style.cssText += ';background:#e3f4e1;border-color:#2e8b3d'; box.dataset.done = 1;
+    fb.innerHTML = '<b style="color:#2e8b3d">Correct!</b> ' + box.parentElement.querySelector('template').innerHTML;
+  } else {
+    b.style.cssText += ';background:#fbe4e4;border-color:#c0392b';
+    fb.innerHTML = '<b style="color:#c0392b">Incorrect.</b> Try again.';
+  }
+  fb.hidden = false;
+}, true);</script>"""
+
+
 def test_slide(n, d):
     body, work = TEST_Q[n, d]
     out = sec(f"Day {d} · Test-Style Question", "Test-style question: practice the Topic 2 test format", body,
@@ -226,10 +244,14 @@ def test_slide(n, d):
               "Give 3–4 minutes on their own, then reveal the answer. Work: " + work)
     for i, q in enumerate(CLASSWORK.get((n, d), []), 1):
         ch = q["choices"][1:]; ch.insert(q["at"], q["choices"][0])
-        body, _ = mcq(A.mt(q["q"]), [A.mt(c) for c in ch], q.get("letters", "ABCD"), q["at"], "")
+        body = p(A.mt(q["q"])) + '<div class="col" style="gap:8px;margin-top:6px">' + "".join(
+            f'<button type="button" class="pick" data-ok="{int(j == q["at"])}" style="{PICK}"><b>{l}.</b> {A.mt(c)}</button>'
+            for j, (l, c) in enumerate(zip(q.get("letters", "ABCD"), ch))) + "</div>" \
+            + f'<div class="fb" hidden style="font-size:21px;line-height:1.35;margin-top:10px"></div><template>{A.mt(q["why"])}</template>' \
+            + (PICK_JS if i == 1 else "")
         out += sec(f"Day {d} · Classwork {i} of {len(CLASSWORK[n, d])}", f"Classwork: test-style question {i}", body,
-                   f"Classwork, also online with no grading ({cw_href(n, d)}): wrong pick says Incorrect (try again), right pick says Correct with the why. "
-                   "Look-alike of the Topic 2 test format, never the real item. Give 3–4 minutes, then reveal the answer. Why: "
+                   f"Click a letter on the slide: a wrong pick turns red and says Incorrect (try again); the right pick turns green, says Correct and shows why. "
+                   f"Also online with no grading ({cw_href(n, d)}). Look-alike of the Topic 2 test format, never the real item. Why: "
                    + re.sub(r"\[\[|\]\]", "", q["why"]))
     return out
 
