@@ -455,6 +455,20 @@ REF = ["<b>Best fit:</b> falling data → negative slope; rising → positive. S
        "<b>Lines:</b> [[x = a]] vertical (undefined slope), [[y = b]] horizontal (slope 0).",
        "<b>Parallel:</b> same slope. <b>Perpendicular:</b> flip and change the sign.",
        "<b>Direct variation:</b> [[y = kx]], [[k = y ÷ x]]."]
+DESMOS = [  # one per skill, in SKILLS order
+ "Scatter plot: + → table, type the points as x₁ and y₁, then [[y₁ ~ mx₁ + b]] and compare m and b with the choices. "
+ "Prediction: type the expression, such as [[−1.5(6) + 20]]. Meaning: slope = rate, b = the start.",
+ "No Desmos needed. Ask: does one directly make the other happen? If a third factor (weather, city size) drives both, it is not causation.",
+ "The sign is the direction; the size is the strength (near 1 strong, near 0 weak). In Desmos, [[y₁ ~ mx₁ + b]] on a table also shows r.",
+ "Type the relation (such as [[x = 4]] or [[x = y^2]]), then a vertical line [[x = a]]. Two hits = not a function. "
+ "Ordered pairs: look for an x that repeats with different y-values.",
+ "Type the parent line and each choice. Click [[(0, 0)]] on the parent and see where it lands: inside [[(x − h)]] moves right, outside [[+ k]] moves up.",
+ "Type [[x = a]] (vertical, slope undefined) or [[y = b]] (horizontal, slope 0) and compare it with the picture or the two points.",
+ "Type the line and the point, then [[y = (new slope)x + b]]; add the slider for b and drag until the line hits the point. "
+ "Perpendicular slopes multiply to −1.",
+ "Type the given line as it is (Desmos graphs [[6x + 3y = 9]]), the point, and each choice. The parallel one never meets it and passes through the point.",
+ "Make a table of the points, then [[y₁ ~ kx₁]] gives k. Or type [[y = kx]] and check that the points sit on it.",
+]
 HDR = "ALGEBRA I • FALL SEMESTER EXAM REVIEW • {}"
 TOP = "<b>SEMESTER EXAM</b> Review: Data, Functions, and Linear Equations"
 
@@ -480,21 +494,24 @@ def check():
     assert perp(F(1, 3)) == -3 and -3 * 1 + 5 == 2 and perp(slope((-4, 1), (2, -2))) == 2 and perp(F(5, 2)) == F(-2, 5)
     assert 3 * -2 + 11 == 5 and slope((-1, 4), (2, -2)) == -2                               # extra 2 parallel
     assert F(-20, 5) * -3 == 12 and F(17, 2) == F(34, 4) == F(51, 6) == F(17, 2)            # extra 2 direct variation
+    assert len(DESMOS) == len(SKILLS)
     for qs in (IN_CLASS, AT_HOME, EXTRA_1, EXTRA_2):
         assert len(qs) == 27 and all(len(set(q["choices"])) == 4 for q in qs)
 
 
 def build(qs, slug, label, intro, out=DIR, sub=".", page="semester-exam-review", pdf="Semester-Review", hdr=HDR, top=TOP,
-          skills=SKILLS, ref=REF, per=3, name="Semester Exam Review", eyebrow="Algebra I · Fall Semester Exam Review", work=True):
+          skills=SKILLS, ref=REF, per=3, name="Semester Exam Review", eyebrow="Algebra I · Fall Semester Exam Review", work=True, desmos=None):
     """Online pages (general / 504 / IEP) in out/, printed sheets + keys + steps key in out/sub. Items come in groups of `per` per skill.
     Online page names must differ from the PDF names beyond case: sheet() writes a temp .html and Windows ignores case."""
+    if desmos:  # a Desmos method per skill: online Hint button, printed sheets, steps key
+        qs = [{**q, "hint": desmos[i // per]} for i, q in enumerate(qs)]
     tag = "sem"
     L.ACC[tag] = {"ref": [L.plain(r) for r in ref]}
     L.OUT = out
     out.mkdir(exist_ok=True)
     B.exit_pages(tag, qs, f"{page}-{slug}.html", f"{name} · {label}", f"{eyebrow} · {label}", f"{name}: {label}", intro, "homework")
     items = [dict(num=k, q=q["q"], choices=L.print_order(q["choices"], (k + 1) % 4), letters="FGHJ" if k % 2 == 0 else "ABCD",
-                  answer=q["choices"][0], why=q["why"], tip=L.plain(q["formula"]), frames=None) for k, q in enumerate(qs, 1)]
+                  answer=q["choices"][0], why=q["why"], tip=L.plain(q["formula"]), frames=None, hint=q.get("hint")) for k, q in enumerate(qs, 1)]
     base = f"{pdf}-{label.replace(' ', '-')}"
     for kind in (None, "504", "IEP"):
         for key in (False, True):
@@ -503,15 +520,16 @@ def build(qs, slug, label, intro, out=DIR, sub=".", page="semester-exam-review",
             print(fname)
     steps = [dict(num=k, q=q["q"], choices=None, letters="", answer="Answer: " + q["choices"][0], tip=None, frames=None,
                   why=f"<b>{skills[(k - 1) // per]}</b><br><b>Steps to solve:</b>" + "".join(f"<br>{j}. {t}" for j, t in enumerate(q["steps"], 1))
-                      + f"<br><b>Tip:</b> {q['formula']}<br><b>Why:</b> {q['why']}") for k, q in enumerate(qs, 1)]
+                      + f"<br><b>Tip:</b> {q['formula']}" + (f"<br><b>Desmos:</b> {q['hint']}" if q.get("hint") else "")
+                      + f"<br><b>Why:</b> {q['why']}") for k, q in enumerate(qs, 1)]
     L.sheet(f"{base}-Steps-ANSWER-KEY", sub, tag, steps, True, None, hdr.format(label.upper() + " • STEPS TO SOLVE"), top)
     print(f"{base}-Steps-ANSWER-KEY")
 
 
 if __name__ == "__main__":
     check()
-    build(IN_CLASS, "in-class", "In Class", "Work with your group on paper first, then pick your answer. You see right away if it is correct and how to solve it.")
-    build(AT_HOME, "at-home", "At Home", "Homework: work each question on paper first, then pick your answer. You see right away if it is correct and how to solve it.")
+    build(IN_CLASS, "in-class", "In Class", "Work with your group on paper first, then pick your answer. You see right away if it is correct and how to solve it.", desmos=DESMOS)
+    build(AT_HOME, "at-home", "At Home", "Homework: work each question on paper first, then pick your answer. You see right away if it is correct and how to solve it.", desmos=DESMOS)
     for i, qs in ((1, EXTRA_1), (2, EXTRA_2)):
         build(qs, f"extra-{i}", f"Extra Practice {i}", "Extra practice for the exam: show your work on paper for each question, then pick your answer. "
-              "You see right away if it is correct and how to solve it.")
+              "You see right away if it is correct and how to solve it.", desmos=DESMOS)

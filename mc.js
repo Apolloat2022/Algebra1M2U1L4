@@ -53,7 +53,7 @@
     send();
   }
   // Hint button on each bell work and homework question (none on exit tickets, quizzes, reviews): a Desmos tip picked from the question text (an item's own `hint` wins).
-  const hints = /bellwork|homework/i.test(decodeURIComponent(location.pathname));
+  const hints = /bellwork|homework/i.test(decodeURIComponent(location.pathname)) || window.MC.questions.some(q => q.hint);
   const DESMOS = '<a href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Desmos</a>';
   const ONE_VAR = `“At least” or “no less than” means ≥; “at most” or “no more than” means ≤. On a number line use a closed dot for ≤ or ≥ and an open dot for &lt; or &gt;, then shade the side that works. Check by plugging in a number, or type it in ${DESMOS} to see the shaded side.`;
   const hintFor = item => { const t = (item.q + " " + item.choices.join(" ")).replace(/<[^>]*>/g, " "); return item.hint || (
@@ -72,7 +72,7 @@
         <legend>${math(item.q)}${item.se ? ` <span class="se">(SE p. ${item.se})</span>` : ""}</legend>${item.extra || ""}
         ${order.map((c, k) => `<label class="choice" data-c="${c}"><input type="radio" name="q${n}" value="${c}">
           <span class="letter">${(item.letters || "ABCD")[k]}</span><span>${math(item.choices[c])}</span></label>`).join("")}
-        <p class="why" hidden></p></fieldset>${hints ? '<button type="button" class="ghost tip">💡 Hint</button>' : ""}${accom.readAloud ? '<button type="button" class="ghost say">Read aloud</button>' : ""}${hints ? `<p class="hint" hidden>${hintFor(item)}</p>` : ""}</li>`;
+        <p class="why" hidden></p></fieldset>${hints ? '<button type="button" class="ghost tip">💡 Hint</button>' : ""}${accom.readAloud ? '<button type="button" class="ghost say">Read aloud</button>' : ""}${hints ? `<p class="hint" hidden>${math(hintFor(item))}</p>` : ""}</li>`;
     }).join("");
     result.hidden = true; saved.hidden = true; attempt = null;
     if (submit) submit.disabled = true;

@@ -82,7 +82,7 @@ def exit_pages(tag, items=EXIT, name="m3t1-exit-ticket-thu-11-19.html", title="T
     """Online MC page (general / 504 / IEP), same accommodations as the lesson bell work pages."""
     import json, re
     A, MP = L.A, L.MP
-    qs = [{k: q[k] for k in ("q", "choices", "why")} | ({"letters": "FGHJ"} if i % 2 else {}) for i, q in enumerate(items)]
+    qs = [{k: q[k] for k in ("q", "choices", "why", "hint") if k in q} | ({"letters": "FGHJ"} if i % 2 else {}) for i, q in enumerate(items)]
     MP.OUT = L.OUT
     MP.page(name, title, eyebrow, h1, intro, mode, qs)
     s = (L.OUT / name).read_text(encoding="utf-8")

@@ -728,6 +728,8 @@ def sheet(fname, what, n, items, key, kind=None, hdr=None, top=None, work=False)
                 b += f'<div class="ans" style="margin-top:8px">{plain(it["answer"])}</div>'
         if key and it.get("why"):
             b += f'<div class="why">{plain(it["why"])}</div>'
+        if it.get("hint") and not key:
+            b += f'<div class="tip"><b>💡 Desmos:</b> {plain(it["hint"])}</div>'
         if work and not key:  # work=True: a "Show your work" box under each question on the student sheet
             b += '<div class="sw">Show your work</div>'
         blocks.append(b + "</div>")
