@@ -445,6 +445,14 @@ def whiteboard_slide(n, d):
 
 
 # ================================================================ printable sheets (general / 504 / IEP, each with key)
+def desmos_hint(q, choices):  # same tip as the Hint button in mc.js (bell work + homework pages)
+    if re.search(r"[≤≥]|\s[<>]=?\s|&[lg]t;", q + " " + " ".join(choices or [])):
+        return "Graph it in Desmos (type &lt;= for ≤, &gt;= for ≥). Solid line for ≤ or ≥, dashed for &lt; or &gt;; the shaded side holds the solutions."
+    if q.count("=") >= 2 or re.search(r"system|intersect|both equations", q, re.I):
+        return "Type both equations in Desmos and find where the lines cross. Or plug each answer choice into both equations."
+    return "Check it in Desmos, or plug each answer choice back in and see which one works."
+
+
 def sheet(fname, what, n, items, key, kind=None, sub=""):
     blocks = []
     for it in items:
@@ -455,6 +463,8 @@ def sheet(fname, what, n, items, key, kind=None, sub=""):
         b = f'<div class="it{" mc" if ch else ""}"><b>{it["num"]}.</b> {plain(it["q"])}'
         if kind == "IEP" and it.get("tip"):
             b += f'<div class="tip"><b>Tip:</b> {plain(it["tip"])}</div>'
+        if what == "BELL WORK" and not key:
+            b += f'<div class="tip"><b>💡 Hint:</b> {desmos_hint(it["q"], it["choices"])}</div>'
         if ch:
             b += '<div class="ch">' + "".join(f'<div><b>{it["letters"][k]}.</b> <span class="{"ans" if key and c == it["answer"] else ""}">{plain(c)}</span></div>'
                                               for k, c in enumerate(ch)) + "</div>"
@@ -481,7 +491,7 @@ def sheet(fname, what, n, items, key, kind=None, sub=""):
     src.unlink()
 
 
-def write_sheets(n, d):
+def write_sheets(n, d, bell_only=False):  # bell_only: just the bell work student sheets (keys stay locked)
     date = DATES[n, d]
     bell = [dict(num=k, q=q["q"], choices=print_order(q["choices"], (k + d + n) % 4), letters="FGHJ" if k % 2 == 0 else "ABCD",
                  answer=q["choices"][0], why=q["why"], tip=q["formula"], frames=None) for k, q in enumerate(BELL[n, d], 1)]
@@ -490,9 +500,11 @@ def write_sheets(n, d):
           for k, it in enumerate(EXIT[n, d], 1)]
     for kind in (None, "504", "IEP"):
         sfx = f"-{kind}" if kind else ""
-        for key in (False, True):
+        for key in ((False,) if bell_only else (False, True)):
             k2 = "-ANSWER-KEY" if key else ""
             sheet(f"M3T2-Bell-Work-{date}{sfx}{k2}", "BELL WORK", n, bell, key, kind, sub=date)
+            if bell_only:
+                continue
             sheet(f"M3T2-Exit-Ticket-{date}{sfx}{k2}", "EXIT TICKET", n, ex, key, kind, sub=date)
 
 
