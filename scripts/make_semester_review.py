@@ -1,4 +1,4 @@
-"""Fall Semester Exam review: two 27-item reviews (in class + at home), 3 items for each of the 9 skills the exam tests
+"""Fall Semester Exam review: four 27-item reviews (in class, at home, extra practice 1 and 2), 3 items for each of the 9 skills the exam tests
 (A1.4.C best fit, A1.4.B correlation vs causation, A1.4.A r, A1.12.A functions, A1.3.E transformations,
 A1.2.G vertical/horizontal lines, A1.2.F perpendicular, A1.2.E parallel, A1.2.D direct variation).
 Skill-based with new numbers and contexts: the exam (assessment/SEMESTER EXAM) is secure and is never copied.
@@ -257,6 +257,195 @@ AT_HOME = [
     "[[k = −12 ÷ 4 = −3]], so [[y = −3x]].", DV, ["[[k = y ÷ x = −12 ÷ 4]].", "[[k = −3]]: [[y = −3x]]."]),
 ]
 
+RISE = grid((0, 10), (0, 10), pts=[(0, 1.2), (1, 2.4), (2, 4.3), (3, 5.4), (4, 7.1), (5, 8.4), (6, 9.8)])
+TIGHTDOWN = grid((0, 10), (0, 10), pts=[(1, 8.8), (2, 8.1), (3, 7.0), (4, 6.2), (5, 4.9), (6, 4.1), (7, 3.0), (8, 2.2), (9, 1.1)])
+FALL = grid((0, 10), (0, 10), pts=[(0, 8.1), (1, 7.2), (2, 6.9), (3, 6.1), (5, 5.0), (6, 4.2), (8, 3.1), (9, 2.4)])
+SPREAD = grid((0, 10), (0, 10), pts=[(1, 2), (2, 5), (3, 2.5), (4, 6), (5, 4), (6, 7.5), (7, 4.5), (8, 8), (9, 6)])
+
+EXTRA_1 = [
+ # A1.4.C
+ bq("Which equation best represents the line of best fit for this scatter plot?" + RISE,
+    ["[[y = 1.5x + 1]]", "[[y = −1.5x + 1]]", "[[y = 1.5x + 8]]", "[[y = 0.15x + 1]]"],
+    "The data rises, starts near 1, and goes up about 3 for every 2 across: slope [[1.5]]. [[0.15x]] is far too flat.", FIT,
+    ["The points rise: positive slope.", "Starts near [[(0, 1)]]: [[b ≈ 1]].", "Up about 3 every 2: [[m ≈ 1.5]]."]),
+ bq("The line of best fit [[y = −0.75x + 12]] models liters of water left in a cooler after [[x]] hours. Predict the water left after 8 hours.",
+    ["[[6]]", "[[18]]", "[[11.25]]", "[[2]]"],
+    "Substitute [[x = 8]]: [[−0.75(8) + 12 = −6 + 12 = 6]]. 18 adds the 6 instead of subtracting.", "substitute [[x]] into the equation",
+    ["Substitute: [[y = −0.75(8) + 12]].", "[[−6 + 12 = 6]]."]),
+ bq("A taxi ride costs [[y = 2.25x + 3.50]] dollars for [[x]] miles. What does 3.50 mean?",
+    ["The ride costs $3.50 before any miles are driven.", "Each mile costs $3.50.", "The ride is 3.5 miles long.", "Each mile costs $2.25 and the whole ride costs $3.50."],
+    "3.50 is the [[y]]-intercept: the cost when [[x = 0]] miles. 2.25 is the cost per mile (the slope).", "slope = rate of change; [[y]]-intercept = starting value",
+    ["3.50 is the constant term: the [[y]]-intercept.", "It is the cost at [[x = 0]], before driving."]),
+ # A1.4.B
+ bq("Which situation shows causation?",
+    ["Miles a car is driven and gallons of gas used", "Sunscreen sales and lemonade sales", "Number of libraries in a city and number of crimes", "Hot chocolate sales and number of snow days"],
+    "Driving the car directly burns gas. The others rise together because of a third factor (hot weather, city size, cold weather).", CAUSE,
+    ["Ask: does one directly make the other happen?", "Driving → burns gas."]),
+ bq("Cities with more coffee shops have more car accidents, with [[r = 0.83]]. Which conclusion is best?",
+    ["There is a strong positive association, but a third factor (city size) likely explains both.", "Coffee shops cause car accidents.",
+     "There is a weak positive association.", "There is a strong negative association."],
+    "0.83 is strong and positive. Bigger cities have more coffee shops AND more cars, so it is not causation.", CAUSE,
+    ["0.83 is close to 1: strong positive.", "A third factor (city size) explains both: not causation."]),
+ bq("Hours of video games per week and GPA have [[r = −0.86]]. Which statement is true?",
+    ["There is a strong negative association.", "Video games are proven to cause lower grades.", "There is a weak positive association.", "There is a strong positive association."],
+    "−0.86 is close to −1: strong and negative. A correlation alone does not prove causation.", R,
+    ["Negative sign: one up, the other down.", "0.86 is close to 1: strong."]),
+ # A1.4.A
+ bq("Which correlation coefficient shows the WEAKEST linear association?", ["[[r = 0.08]]", "[[r = −0.65]]", "[[r = 0.72]]", "[[r = −0.99]]"],
+    "Weakest is closest to 0, ignoring the sign: [[0.08]].", R, ["Ignore the signs: 0.08, 0.65, 0.72, 0.99.", "The smallest, 0.08, is weakest."]),
+ bq("A data set has [[r = 0.92]]. How is the association described?", ["strong positive", "weak positive", "strong negative", "no association"],
+    "0.92 is positive and close to 1: strong positive.", R, ["Positive sign: positive.", "0.92 is close to 1: strong."]),
+ bq("Which value of [[r]] best fits this scatter plot?" + TIGHTDOWN, ["[[r = −0.96]]", "[[r = 0.96]]", "[[r = −0.3]]", "[[r = 0.1]]"],
+    "The points fall and sit very close to a line: strong negative, close to −1.", R, ["The points fall: negative.", "They hug a line: strong, close to −1."]),
+ # A1.12.A
+ bq("Which set of ordered pairs represents a function?",
+    ["[[{(3, −1), (4, −1), (5, 2), (6, 8)}]]", "[[{(0, 2), (1, 4), (0, −2)}]]", "[[{(7, 1), (8, 2), (7, 3)}]]", "[[{(−1, 5), (−1, 6), (2, 0)}]]"],
+    "Each input 3, 4, 5, 6 appears once. The repeated output −1 is fine. The others repeat an input.", FUNC,
+    ["Look for an [[x]] that repeats with different [[y]]-values.", "Only the first set has no repeated [[x]]."]),
+ bq("Which line does NOT represent [[y]] as a function of [[x]]?",
+    ["a vertical line through [[(5, 0)]]", "a horizontal line through [[(0, 5)]]", "a line with slope 3", "a line through the origin with slope [[−1]]"],
+    "A vertical line gives the input 5 infinitely many outputs: it fails the vertical line test. Horizontal lines are functions.", FUNC,
+    ["Picture each line.", "Only the vertical line fails the vertical line test."]),
+ bq("Is the relation [[{(1, 4), (2, 5), (3, 6), (1, 7)}]] a function?",
+    ["No; the input 1 has two outputs, 4 and 7.", "Yes; every output is different.", "Yes; there are four points.", "No; the output 7 has no input."],
+    "A function gives each input exactly one output; 1 → 4 and 1 → 7 breaks that.", FUNC, ["Check each input.", "1 appears twice with different outputs."]),
+ # A1.3.E
+ bq("Which equation shifts [[f(x) = 4x]] down 3 units and right 1 unit?", ["[[y = 4(x − 1) − 3]]", "[[y = 4(x + 1) − 3]]", "[[y = 4(x − 1) + 3]]", "[[y = 4(x + 1) + 3]]"],
+    "Right 1 is inside: [[(x − 1)]]. Down 3 is outside: [[− 3]].", SHIFT, ["Right 1 → [[(x − 1)]].", "Down 3 → [[− 3]]: [[4(x − 1) − 3]]."]),
+ bq("[[f(x) = 2x]] and [[g(x) = f(x + 5)]]. How does the graph of [[f]] move to make [[g]]?", ["5 units left", "5 units right", "5 units up", "5 units down"],
+    "[[x + 5]] inside moves the graph left 5 (the opposite of the sign).", SHIFT, ["The change is inside the parentheses: left/right.", "[[x + 5]] → left 5."]),
+ bq("[[f(x) = −3x + 1]] and [[g(x) = f(x) − 4]]. Which statement is true?",
+    ["[[g(x) = −3x − 3]], and the lines are parallel.", "[[g(x) = −3x + 5]]", "[[g(x) = −7x + 1]]", "[[g]] is steeper than [[f]]."],
+    "[[−3x + 1 − 4 = −3x − 3]]: down 4. The slope stays [[−3]], so the lines are parallel.", SHIFT, ["[[− 4]] outside: down 4.", "[[1 − 4 = −3]]; same slope: parallel."]),
+ # A1.2.G
+ bq("What are the equation and slope of the line on the grid?" + grid(lines=[("v", 4)]),
+    ["[[x = 4]]; slope undefined", "[[y = 4]]; slope 0", "[[x = 4]]; slope 0", "[[y = 4]]; slope undefined"],
+    "The line is vertical and crosses the [[x]]-axis at 4: [[x = 4]], slope undefined.", VH, ["Vertical line: [[x = ]] the number it crosses.", "Vertical: run is 0, slope undefined."]),
+ bq("What is the equation of the line through [[(−2, −6)]] and [[(7, −6)]]?", ["[[y = −6]]; slope 0", "[[x = −6]]; slope undefined", "[[y = −6]]; slope undefined", "[[x = 7]]; slope 0"],
+    "Both [[y]]-values are −6: a horizontal line, [[y = −6]], slope 0.", VH, ["The [[y]]-values match: horizontal.", "[[y = −6]], slope 0."]),
+ bq("Which line is perpendicular to [[x = 3]]?", ["[[y = −2]]", "[[x = −2]]", "[[y = 3x]]", "[[x = 0]]"],
+    "[[x = 3]] is vertical. Horizontal lines ([[y = b]]) are perpendicular to it: [[y = −2]].", VH, ["[[x = 3]] is vertical.", "Vertical ⟂ horizontal: [[y = −2]]."]),
+ # A1.2.F
+ bq("Which line passes through [[(−3, 2)]] and is perpendicular to [[y = 3x − 4]]?", ["[[y = −(1/3)x + 1]]", "[[y = 3x + 11]]", "[[y = (1/3)x + 3]]", "[[y = −(1/3)x + 3]]"],
+    "Perpendicular slope: [[−1/3]]. [[2 = −(1/3)(−3) + b = 1 + b]], so [[b = 1]].", PERP,
+    ["Slope is 3: perpendicular slope [[−1/3]].", "Use [[(−3, 2)]]: [[2 = 1 + b]], [[b = 1]]."]),
+ bq("A line passes through [[(2, −1)]] and [[(6, 7)]]. What is the slope of a line perpendicular to it?", ["[[−1/2]]", "[[2]]", "[[1/2]]", "[[−2]]"],
+    "Slope [[= (7 − (−1)) ÷ (6 − 2) = 8/4 = 2]]. The opposite reciprocal is [[−1/2]].", PERP, ["Slope: [[8 ÷ 4 = 2]].", "Flip and change the sign: [[−1/2]]."]),
+ bq("Which equation is perpendicular to [[4x + 3y = 12]]?", ["[[y = (3/4)x − 5]]", "[[y = −(4/3)x − 5]]", "[[y = −(3/4)x − 5]]", "[[y = (4/3)x − 5]]"],
+    "[[3y = −4x + 12]] → slope [[−4/3]]. The opposite reciprocal is [[3/4]].", PERP, ["[[y = −(4/3)x + 4]].", "Flip and change the sign: [[3/4]]."]),
+ # A1.2.E
+ bq("Which line passes through [[(4, 3)]] and is parallel to [[2x − 4y = 8]]?", ["[[y = (1/2)x + 1]]", "[[y = −2x + 11]]", "[[y = (1/2)x − 2]]", "[[y = 2x − 5]]"],
+    "[[−4y = −2x + 8]] → [[y = (1/2)x − 2]], slope [[1/2]]. [[3 = 2 + b]] gives [[b = 1]].", PAR,
+    ["Slope: [[y = (1/2)x − 2]] → [[1/2]].", "Use [[(4, 3)]]: [[3 = 2 + b]], [[b = 1]]."]),
+ bq("Which pair of points makes a line parallel to [[y = (3/4)x + 5]]?", ["[[(0, 0), (4, 3)]]", "[[(0, 0), (3, 4)]]", "[[(1, 2), (5, −1)]]", "[[(0, 5), (4, 5)]]"],
+    "Slope [[(3 − 0) ÷ (4 − 0) = 3/4]], the same slope.", PAR, ["Find each slope: rise ÷ run.", "Only [[(0, 0), (4, 3)]] gives [[3/4]]."]),
+ bq("Are [[y = −2x + 7]] and [[6x + 3y = 3]] parallel?", ["Yes; both slopes are −2.", "No; the slopes are −2 and 6.", "No; they are perpendicular.", "Yes; they have the same [[y]]-intercept."],
+    "[[3y = −6x + 3]] → [[y = −2x + 1]]. Same slope −2, different intercepts: parallel.", PAR, ["Rewrite: [[y = −2x + 1]].", "Slopes −2 and −2: parallel."]),
+ # A1.2.D
+ bq("[[y]] varies directly with [[x]], and [[y = 28]] when [[x = 4]]. Find [[y]] when [[x = 9]].", ["[[63]]", "[[33]]", "[[112]]", "[[36]]"],
+    "[[k = 28 ÷ 4 = 7]], so [[y = 7(9) = 63]].", DV, ["[[k = 28 ÷ 4 = 7]].", "[[y = 7(9) = 63]]."]),
+ bq("Which table shows direct variation?",
+    ["[[x]]: 2, 4, 6 → [[y]]: 5, 10, 15", "[[x]]: 2, 4, 6 → [[y]]: 5, 7, 9", "[[x]]: 1, 2, 3 → [[y]]: 4, 8, 13", "[[x]]: 0, 1, 2 → [[y]]: 3, 6, 9"],
+    "[[y ÷ x]] is always 2.5, so [[y = 2.5x]]. The last table has [[y = 3]] at [[x = 0]], so it is not direct variation.", DV,
+    ["Find [[y ÷ x]] for each pair.", "Only 5/2, 10/4, 15/6 all equal 2.5."]),
+ bq("A car uses 3 gallons of gas to go 84 miles. Miles vary directly with gallons. Which equation models miles [[y]] for [[x]] gallons?",
+    ["[[y = 28x]]", "[[y = 84x]]", "[[y = 3x]]", "[[y = (1/28)x]]"], "[[k = 84 ÷ 3 = 28]] miles per gallon, so [[y = 28x]].", DV,
+    ["[[k = y ÷ x = 84 ÷ 3]].", "[[k = 28]]: [[y = 28x]]."]),
+]
+
+EXTRA_2 = [
+ # A1.4.C
+ bq("Which equation best represents the line of best fit for this scatter plot?" + FALL,
+    ["[[y = −0.6x + 8]]", "[[y = 0.6x + 8]]", "[[y = −6x + 8]]", "[[y = −0.6x + 3]]"],
+    "The data falls, starts near 8, and drops about 3 for every 5 across: slope [[−0.6]]. [[−6x]] drops far too fast.", FIT,
+    ["The points fall: negative slope.", "Starts near [[(0, 8)]]: [[b ≈ 8]].", "Drops about 3 every 5: [[m ≈ −0.6]]."]),
+ bq("The line of best fit [[y = 12x + 150]] models savings (dollars) after [[x]] months. Predict the savings after 7 months.",
+    ["[[234]]", "[[84]]", "[[169]]", "[[1134]]"], "[[12(7) + 150 = 84 + 150 = 234]]. 84 forgets to add the 150.", "substitute [[x]] into the equation",
+    ["Substitute: [[y = 12(7) + 150]].", "[[84 + 150 = 234]]."]),
+ bq("A sunflower's height (cm) is modeled by [[y = 3.2x + 10]], where [[x]] is days. What does 3.2 mean?",
+    ["The sunflower grows about 3.2 cm each day.", "The sunflower was 3.2 cm tall at the start.", "The sunflower grows 10 cm each day.", "After 3.2 days the sunflower is 10 cm tall."],
+    "3.2 is the slope, the rate of change: cm per day. 10 is the starting height.", "slope = rate of change; [[y]]-intercept = starting value",
+    ["3.2 multiplies [[x]] (days): it is the slope.", "Slope = cm per day."]),
+ # A1.4.B
+ bq("Which situation shows causation?",
+    ["Number of songs downloaded and storage space used on a phone", "Hot cocoa sales and number of snowmen built",
+     "Shoe size and spelling scores of children", "Number of lifeguards on duty and ice cream cones sold"],
+    "Each download directly uses storage. The others rise together because of a third factor (cold weather, age, summer).", CAUSE,
+    ["Ask: does one directly make the other happen?", "Downloading → uses storage."]),
+ bq("The number of police officers in cities and the number of crimes have [[r = 0.89]]. Which conclusion is best?",
+    ["There is a strong positive association, but police officers do not cause crime.", "More police officers cause more crime.",
+     "There is a weak positive association.", "There is a strong negative association."],
+    "0.89 is strong and positive. Bigger cities have more officers AND more crimes, so it is not causation.", CAUSE,
+    ["0.89 is close to 1: strong positive.", "A third factor (city size) explains both: not causation."]),
+ bq("Students' arm span and height have [[r = 0.95]]. Which statement is true?",
+    ["There is a strong positive association.", "A longer arm span causes a person to be taller.", "There is a weak positive association.", "There is a strong negative association."],
+    "0.95 is close to 1: strong and positive. A correlation alone does not prove causation.", R,
+    ["Positive sign: both go up together.", "0.95 is close to 1: strong."]),
+ # A1.4.A
+ bq("Which correlation coefficient shows the STRONGEST negative correlation?", ["[[r = −0.91]]", "[[r = −0.42]]", "[[r = 0.95]]", "[[r = −0.08]]"],
+    "Negative values: −0.91, −0.42, −0.08. Closest to −1 is [[−0.91]]. 0.95 is strong but positive.", R,
+    ["Keep only the negative values.", "Closest to −1: [[−0.91]]."]),
+ bq("A data set has [[r = −0.18]]. How is the association described?", ["weak negative", "strong negative", "weak positive", "strong positive"],
+    "−0.18 is negative and close to 0: weak negative.", R, ["Negative sign: negative.", "0.18 is near 0: weak."]),
+ bq("Which value of [[r]] best fits this scatter plot?" + SPREAD, ["[[r = 0.45]]", "[[r = −0.45]]", "[[r = 0.99]]", "[[r = −0.95]]"],
+    "The points rise overall but are spread out: weak to moderate positive.", R, ["The trend rises: positive.", "The points are spread out: not close to 1."]),
+ # A1.12.A
+ bq("Which set of ordered pairs represents a function?",
+    ["[[{(4, 1), (5, 1), (6, 1), (7, 1)}]]", "[[{(2, 3), (2, 4), (3, 5)}]]", "[[{(−1, 0), (0, −1), (−1, 1)}]]", "[[{(8, 2), (9, 3), (8, 4)}]]"],
+    "Each input 4, 5, 6, 7 appears once. All outputs being 1 is fine. The others repeat an input.", FUNC,
+    ["Look for an [[x]] that repeats with different [[y]]-values.", "Only the first set has no repeated [[x]]."]),
+ bq("Which equation does NOT represent [[y]] as a function of [[x]]?", ["[[x = −2]]", "[[y = 7x]]", "[[y = −x + 1]]", "[[y = 0]]"],
+    "[[x = −2]] is a vertical line: the input −2 has infinitely many outputs. [[y = 0]] is a function.", FUNC,
+    ["Picture each graph.", "[[x = −2]] is vertical: it fails the vertical line test."]),
+ bq("Does the graph show [[y]] as a function of [[x]]?" + grid(lines=[("h", -3)]),
+    ["Yes, because each input [[x]] has exactly one output, [[−3]].", "No, because every output is the same.", "No, because the line is horizontal.", "Yes, because each [[y]] has one [[x]]."],
+    "A horizontal line passes the vertical line test: every input gives the one output −3.", FUNC,
+    ["Draw a vertical line through the graph.", "It touches the graph only once: a function."]),
+ # A1.3.E
+ bq("Which equation shifts [[f(x) = −x]] left 2 units and down 5 units?", ["[[y = −(x + 2) − 5]]", "[[y = −(x − 2) − 5]]", "[[y = −(x + 2) + 5]]", "[[y = −(x − 2) + 5]]"],
+    "Left 2 is inside: [[(x + 2)]]. Down 5 is outside: [[− 5]].", SHIFT, ["Left 2 → [[(x + 2)]].", "Down 5 → [[− 5]]: [[−(x + 2) − 5]]."]),
+ bq("[[f(x) = 5x]] and [[g(x) = f(x) + 3]]. Which statement is true?",
+    ["[[g]] is [[f]] translated up 3, and the lines are parallel.", "[[g]] is [[f]] translated left 3.", "[[g]] is steeper than [[f]].", "[[g]] and [[f]] cross at [[(0, 3)]]."],
+    "Adding 3 outside moves the graph up 3. The slope stays 5: parallel, so they never cross.", SHIFT, ["[[+ 3]] outside: up 3.", "Same slope: parallel."]),
+ bq("Which transformation maps [[f(x) = 2x]] onto [[g(x) = 2x − 7]]?", ["a translation 7 units down", "a translation 7 units up", "a translation 7 units right", "making the line steeper"],
+    "[[− 7]] outside the function moves every point down 7. The slope stays 2.", SHIFT, ["[[g(x) = f(x) − 7]].", "[[− 7]] outside: down 7."]),
+ # A1.2.G
+ bq("What are the equation and slope of the line on the grid?" + grid(lines=[("v", 5)]),
+    ["[[x = 5]]; slope undefined", "[[y = 5]]; slope 0", "[[x = 5]]; slope 0", "[[y = 5]]; slope undefined"],
+    "The line is vertical and crosses the [[x]]-axis at 5: [[x = 5]], slope undefined.", VH, ["Vertical line: [[x = ]] the number it crosses.", "Vertical: run is 0, slope undefined."]),
+ bq("What is the equation of the line through [[(3, 8)]] and [[(3, −1)]]?", ["[[x = 3]]; slope undefined", "[[y = 3]]; slope 0", "[[x = 3]]; slope 0", "[[y = 8]]; slope 0"],
+    "Both [[x]]-values are 3: a vertical line, [[x = 3]]. Run [[= 0]], so the slope is undefined.", VH, ["The [[x]]-values match: vertical.", "[[x = 3]], slope undefined."]),
+ bq("The line [[x = −5]] is ______ to the [[x]]-axis.", ["perpendicular", "parallel", "the same line as", "neither parallel nor perpendicular"],
+    "[[x = −5]] is vertical; the [[x]]-axis is horizontal. Vertical and horizontal lines are perpendicular.", VH, ["[[x = −5]] is vertical.", "Vertical ⟂ horizontal."]),
+ # A1.2.F
+ bq("Which line passes through [[(1, 2)]] and is perpendicular to the line on the grid?" + grid(lines=[(1 / 3, 1)]),
+    ["[[y = −3x + 5]]", "[[y = 3x − 1]]", "[[y = −3x − 1]]", "[[y = −(1/3)x + 5]]"],
+    "The line rises 1 for every 3 across: slope [[1/3]]. Perpendicular slope [[−3]]. [[2 = −3 + b]] gives [[b = 5]].", PERP,
+    ["Read the slope: up 1, over 3 → [[m = 1/3]].", "Perpendicular slope: [[−3]].", "Use [[(1, 2)]]: [[2 = −3 + b]], [[b = 5]]."]),
+ bq("A line passes through [[(−4, 1)]] and [[(2, −2)]]. Which equation is perpendicular to it?",
+    ["[[y = 2x − 3]]", "[[y = −(1/2)x − 3]]", "[[y = −2x − 3]]", "[[y = (1/2)x − 3]]"],
+    "Slope [[= (−2 − 1) ÷ (2 − (−4)) = −3/6 = −1/2]]. The opposite reciprocal is [[2]].", PERP, ["Slope: [[−3 ÷ 6 = −1/2]].", "Flip and change the sign: [[2]]."]),
+ bq("What is the slope of a line perpendicular to [[5x − 2y = 6]]?", ["[[−2/5]]", "[[5/2]]", "[[2/5]]", "[[−5/2]]"],
+    "[[−2y = −5x + 6]] → [[y = (5/2)x − 3]], slope [[5/2]]. The opposite reciprocal is [[−2/5]].", PERP,
+    ["[[y = (5/2)x − 3]].", "Flip and change the sign: [[−2/5]]."]),
+ # A1.2.E
+ bq("Which line passes through [[(−2, 5)]] and is parallel to [[y = 3x + 1]]?", ["[[y = 3x + 11]]", "[[y = −3x − 1]]", "[[y = 3x + 1]]", "[[y = 3x − 11]]"],
+    "Same slope 3. [[5 = 3(−2) + b = −6 + b]] gives [[b = 11]].", PAR, ["Parallel: slope 3.", "Use [[(−2, 5)]]: [[5 = −6 + b]], [[b = 11]]."]),
+ bq("Which line is parallel to [[3x + y = 4]]?", ["[[y = −3x − 8]]", "[[y = 3x + 4]]", "[[y = (1/3)x + 4]]", "[[y = −(1/3)x − 8]]"],
+    "[[y = −3x + 4]] has slope [[−3]]. [[y = −3x − 8]] has the same slope and a different intercept.", PAR, ["Rewrite: [[y = −3x + 4]].", "Same slope [[−3]]: [[y = −3x − 8]]."]),
+ bq("A line passes through [[(0, 6)]] and is parallel to the line through [[(−1, 4)]] and [[(2, −2)]]. What is its equation?",
+    ["[[y = −2x + 6]]", "[[y = 2x + 6]]", "[[y = −(1/2)x + 6]]", "[[y = −2x + 4]]"],
+    "Slope [[(−2 − 4) ÷ (2 − (−1)) = −6/3 = −2]]. It passes through [[(0, 6)]], so [[b = 6]].", PAR, ["Slope: [[−6 ÷ 3 = −2]].", "[[(0, 6)]] is the [[y]]-intercept: [[y = −2x + 6]]."]),
+ # A1.2.D
+ bq("[[y]] varies directly with [[x]], and [[y = −20]] when [[x = 5]]. Find [[y]] when [[x = −3]].", ["[[12]]", "[[−12]]", "[[−18]]", "[[3]]"],
+    "[[k = −20 ÷ 5 = −4]], so [[y = −4(−3) = 12]].", DV, ["[[k = −20 ÷ 5 = −4]].", "[[y = −4(−3) = 12]]."]),
+ bq("Club A tickets: 2 → $17, 4 → $34, 6 → $51. Club B charges [[y = 9x]] for [[x]] tickets. Which club costs less per ticket?",
+    ["Club A: $8.50 per ticket vs. Club B's $9", "Club B: $9 per ticket vs. Club A's $8.50", "Club A: $17 per ticket", "They cost the same"],
+    "Club A: [[17 ÷ 2 = 8.5]] per ticket. Club B: 9. [[8.5 < 9]].", DV, ["Club A: [[k = 17 ÷ 2 = 8.5]].", "Club B: [[k = 9]], which is more."]),
+ bq("Which equation shows direct variation?", ["[[y = −(2/5)x]]", "[[y = 2x + 5]]", "[[y = 5]]", "[[x + y = 5]]"],
+    "Direct variation is [[y = kx]] with no added constant: [[y = −(2/5)x]], [[k = −2/5]].", DV, ["Look for [[y = kx]] (through the origin).", "[[y = 2x + 5]] adds 5: not direct variation."]),
+]
+
 SKILLS = ["A1.4.C Line of best fit", "A1.4.B Correlation vs. causation", "A1.4.A Correlation coefficient", "A1.12.A Functions",
           "A1.3.E Transformations", "A1.2.G Vertical and horizontal lines", "A1.2.F Perpendicular lines", "A1.2.E Parallel lines", "A1.2.D Direct variation"]
 REF = ["<b>Best fit:</b> falling data → negative slope; rising → positive. Slope = rate, [[y]]-intercept = start.",
@@ -284,12 +473,19 @@ def check():
     assert perp(slope((-2, 1), (4, 5))) == F(-3, 2) and perp(F(3, 4)) == F(-4, 3)
     assert F(-10, 5) == -2 and -2 * -3 - 2 == 4 and slope((0, 4), (1, 1)) == -3 and slope((1, 1), (3, 9)) == 4
     assert F(35) / F(10, 4) == 14 and F(30, 2) == F(75, 5) == F(135, 9) == 15 and F(-12, 4) == -3
-    for qs in (IN_CLASS, AT_HOME):
+    assert 1.5 * 0 + 1 == 1 and -0.75 * 8 + 12 == 6 and 12 * 7 + 150 == 234                 # extra: best fit
+    assert perp(3) == F(-1, 3) and F(-1, 3) * -3 + 1 == 2 and perp(slope((2, -1), (6, 7))) == F(-1, 2) and perp(F(-4, 3)) == F(3, 4)
+    assert F(1, 2) * 4 + 1 == 3 and slope((0, 0), (4, 3)) == F(3, 4) and F(-6, 3) == -2   # extra 1 parallel
+    assert F(28, 4) * 9 == 63 and F(5, 2) == F(10, 4) == F(15, 6) and F(84, 3) == 28        # extra 1 direct variation
+    assert perp(F(1, 3)) == -3 and -3 * 1 + 5 == 2 and perp(slope((-4, 1), (2, -2))) == 2 and perp(F(5, 2)) == F(-2, 5)
+    assert 3 * -2 + 11 == 5 and slope((-1, 4), (2, -2)) == -2                               # extra 2 parallel
+    assert F(-20, 5) * -3 == 12 and F(17, 2) == F(34, 4) == F(51, 6) == F(17, 2)            # extra 2 direct variation
+    for qs in (IN_CLASS, AT_HOME, EXTRA_1, EXTRA_2):
         assert len(qs) == 27 and all(len(set(q["choices"])) == 4 for q in qs)
 
 
 def build(qs, slug, label, intro, out=DIR, sub=".", page="semester-exam-review", pdf="Semester-Review", hdr=HDR, top=TOP,
-          skills=SKILLS, ref=REF, per=3, name="Semester Exam Review", eyebrow="Algebra I · Fall Semester Exam Review"):
+          skills=SKILLS, ref=REF, per=3, name="Semester Exam Review", eyebrow="Algebra I · Fall Semester Exam Review", work=True):
     """Online pages (general / 504 / IEP) in out/, printed sheets + keys + steps key in out/sub. Items come in groups of `per` per skill.
     Online page names must differ from the PDF names beyond case: sheet() writes a temp .html and Windows ignores case."""
     tag = "sem"
@@ -303,7 +499,7 @@ def build(qs, slug, label, intro, out=DIR, sub=".", page="semester-exam-review",
     for kind in (None, "504", "IEP"):
         for key in (False, True):
             fname = f"{base}{f'-{kind}' if kind else ''}{'-ANSWER-KEY' if key else ''}"
-            L.sheet(fname, sub, tag, items, key, kind, hdr.format(label.upper()), top)
+            L.sheet(fname, sub, tag, items, key, kind, hdr.format(label.upper()), top, work=work)
             print(fname)
     steps = [dict(num=k, q=q["q"], choices=None, letters="", answer="Answer: " + q["choices"][0], tip=None, frames=None,
                   why=f"<b>{skills[(k - 1) // per]}</b><br><b>Steps to solve:</b>" + "".join(f"<br>{j}. {t}" for j, t in enumerate(q["steps"], 1))
@@ -316,3 +512,6 @@ if __name__ == "__main__":
     check()
     build(IN_CLASS, "in-class", "In Class", "Work with your group on paper first, then pick your answer. You see right away if it is correct and how to solve it.")
     build(AT_HOME, "at-home", "At Home", "Homework: work each question on paper first, then pick your answer. You see right away if it is correct and how to solve it.")
+    for i, qs in ((1, EXTRA_1), (2, EXTRA_2)):
+        build(qs, f"extra-{i}", f"Extra Practice {i}", "Extra practice for the exam: show your work on paper for each question, then pick your answer. "
+              "You see right away if it is correct and how to solve it.")

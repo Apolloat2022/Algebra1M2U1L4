@@ -695,6 +695,7 @@ CSS = """@page{size:letter;margin:.5in}body{font-family:Lato,Segoe UI,Arial,sans
 .hdr{display:flex;justify-content:space-between;font-size:9pt;color:#444;margin-bottom:4px}
 .nm{margin:10px 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}.one{display:block}
 .it{min-height:3.1in;break-inside:avoid;padding-top:6px}.it.mc{min-height:2.4in}.ch{margin:8px 0 0 18px}.ch div{margin:7px 0}
+.sw{border:1.5px dashed #9aa3b5;border-radius:6px;min-height:1.6in;margin-top:10px;padding:3px 8px;font-size:9pt;color:#6b7080}
 .big{font-size:15pt}.big .it{min-height:4.3in}.big .it.mc{min-height:3.4in}
 .tip{border-left:5px solid #2f6fdd;background:#eef3fc;padding:5px 10px;margin:8px 0;font-size:11.5pt}
 .ref{border:1.5px solid #2f6fdd;border-radius:6px;padding:6px 12px;margin-bottom:10px;font-size:11pt}.ref p{margin:3px 0}
@@ -705,7 +706,7 @@ def plain(s):
     return re.sub(r"\[\[(.+?)\]\]", lambda m: M(m.group(1)), s)
 
 
-def sheet(fname, what, n, items, key, kind=None, hdr=None, top=None):
+def sheet(fname, what, n, items, key, kind=None, hdr=None, top=None, work=False):
     """items: dicts with num, q, choices (print order) or None, letters, answer, why, tip, frames.
     hdr / top override the Topic 1 header line and title (e.g. the semester exam review)."""
     blocks = []
@@ -727,6 +728,8 @@ def sheet(fname, what, n, items, key, kind=None, hdr=None, top=None):
                 b += f'<div class="ans" style="margin-top:8px">{plain(it["answer"])}</div>'
         if key and it.get("why"):
             b += f'<div class="why">{plain(it["why"])}</div>'
+        if work and not key:  # work=True: a "Show your work" box under each question on the student sheet
+            b += '<div class="sw">Show your work</div>'
         blocks.append(b + "</div>")
     lab = f" · {LABEL[kind].upper()} VERSION" if kind else ""
     ref = (f'<div class="ref"><b>Reminders</b>' + "".join(f"<p>{r}</p>" for r in ACC[n]["ref"]) + "</div>") if kind else ""

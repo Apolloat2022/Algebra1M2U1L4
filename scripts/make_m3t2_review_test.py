@@ -676,13 +676,16 @@ OLD_REVIEWS = [  # (folder, online page prefix, PDF folder, PDF prefix, title) b
 def lock_old_review(pw):
     """The In Class / At Home reviews get the same password. Re-run after rebuilding them (already-locked files are skipped)."""
     for folder, page, pdfdir, pdf, title in OLD_REVIEWS:
-        for s in ("in-class", "at-home"):
+        sets = [("in-class", "In-Class"), ("at-home", "At-Home")]
+        if page == "semester-exam-review":
+            sets += [("extra-1", "Extra-Practice-1"), ("extra-2", "Extra-Practice-2")]
+        for s, _ in sets:
             for path in (folder / f"{page}-{s}.html", ROOT / "IEP" / f"{page}-{s}-IEP.html",
                          ROOT / "Section 504" / f"{page}-{s}-504.html"):
                 if "const D=" not in path.read_text(encoding="utf-8"):
                     lock_page(path, pw, title)
                 assert "<html" in unlock_check(path, pw).lower()
-        for s in ("In-Class", "At-Home"):
+        for _, s in sets:
             for v in ("", "-504", "-IEP"):
                 lock_pdf(pdfdir / f"{pdf}-{s}{v}.pdf", pw)
         print(title, "locked")

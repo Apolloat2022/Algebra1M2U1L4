@@ -446,7 +446,11 @@ def whiteboard_slide(n, d):
 
 # ================================================================ printable sheets (general / 504 / IEP, each with key)
 def desmos_hint(q, choices):  # same tip as the Hint button in mc.js (bell work + homework pages)
-    if re.search(r"[≤≥]|\s[<>]=?\s|&[lg]t;", q + " " + " ".join(choices or [])):
+    t = re.sub(r"<[^>]*>", " ", q + " " + " ".join(choices or []))
+    if re.search(r"[≤≥]|\s[<>]=?\s|&[lg]t;|at least|at most|no more than|no less than", t, re.I) and not re.search(r"\by\b", t):
+        return ("“At least” means ≥ and “at most” means ≤. On a number line: closed dot for ≤ or ≥, open dot for &lt; or &gt;; "
+                "shade the side that works. Check by plugging in a number, or type it in Desmos.")
+    if re.search(r"[≤≥]|\s[<>]=?\s|&[lg]t;", t):
         return "Graph it in Desmos (type &lt;= for ≤, &gt;= for ≥). Solid line for ≤ or ≥, dashed for &lt; or &gt;; the shaded side holds the solutions."
     if q.count("=") >= 2 or re.search(r"system|intersect|both equations", q, re.I):
         return "Type both equations in Desmos and find where the lines cross. Or plug each answer choice into both equations."
