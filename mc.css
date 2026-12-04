@@ -67,3 +67,5 @@ button.say{margin-top:12px;padding:6px 14px;font-size:15px}
 .who{margin-top:16px} .whorow{display:flex;flex-wrap:wrap;gap:0 14px} .whorow label.name{margin-top:10px} .whorow #initial{width:3em}
 .whorow select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 #saved[hidden]{display:none} #saved b.ok{color:var(--ans)}
+.tip,.say{margin:10px 8px 0 0;padding:6px 14px}
+.hint{margin-top:10px;padding:10px 14px;border-radius:8px;background:var(--soft);font-size:.95em}

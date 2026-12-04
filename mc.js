@@ -1,6 +1,6 @@
 // Multiple-choice engine shared by the bell work, homework and quiz pages.
 // Each page sets window.MC = {mode: "homework" | "quiz" | "practice", questions: [{q, choices, why, se?, extra?, letters?}]};
-// `extra` is optional HTML (such as a data table) shown under the question; `letters` (such as "FGHJ") replaces "ABCD".
+// `hint` is an optional tip (default: a Desmos tip picked from the question). `extra` is optional HTML (such as a data table) shown under the question; `letters` (such as "FGHJ") replaces "ABCD".
 // "practice" = classwork: each pick is checked right away with the explanation; no name box, no score, nothing sent.
 // The first choice is always the correct one; choices are shuffled on screen.
 // Math goes inside [[ ]] and gets the math font, with every letter (always a variable) italic.
@@ -52,6 +52,14 @@
     attempt = { score: fs.length - missed.length, total: fs.length, missed }; sent = false;
     send();
   }
+  // Hint button on each question: a Desmos tip picked from the question text (an item's own `hint` wins).
+  const DESMOS = '<a href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Desmos</a>';
+  const hintFor = item => item.hint || (
+    /[≤≥]|\s[<>]=?\s|&[lg]t;/.test(item.q + " " + item.choices.join(" "))
+      ? `Open ${DESMOS} and type the inequality (type <b>&lt;=</b> for ≤ and <b>&gt;=</b> for ≥). Solid line means ≤ or ≥; dashed means &lt; or &gt;. The shaded side holds the solutions. Two inequalities? The answer is where the shadings overlap. Checking a point? See if it sits in the shading.`
+    : (item.q.match(/=/g) || []).length >= 2 || /system|intersect|both equations/i.test(item.q)
+      ? `Open ${DESMOS} and type each equation on its own line. Click where the lines cross: that point (x, y) is the solution. Parallel lines = no solution; the same line = infinitely many. You can also plug each answer choice into both equations.`
+      : `Open ${DESMOS} and type the equation to check your work, or plug each answer choice back in and see which one works.`);
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   function render() {
@@ -61,7 +69,7 @@
         <legend>${math(item.q)}${item.se ? ` <span class="se">(SE p. ${item.se})</span>` : ""}</legend>${item.extra || ""}
         ${order.map((c, k) => `<label class="choice" data-c="${c}"><input type="radio" name="q${n}" value="${c}">
           <span class="letter">${(item.letters || "ABCD")[k]}</span><span>${math(item.choices[c])}</span></label>`).join("")}
-        <p class="why" hidden></p></fieldset>${accom.readAloud ? '<button type="button" class="ghost say">Read aloud</button>' : ""}</li>`;
+        <p class="why" hidden></p></fieldset><button type="button" class="ghost tip">💡 Hint</button>${accom.readAloud ? '<button type="button" class="ghost say">Read aloud</button>' : ""}<p class="hint" hidden>${hintFor(item)}</p></li>`;
     }).join("");
     result.hidden = true; saved.hidden = true; attempt = null;
     if (submit) submit.disabled = true;
@@ -112,7 +120,8 @@
     update();
   });
 
-  list.addEventListener("click", e => {  // read the question and its choices in on-screen order
+  list.addEventListener("click", e => {  // Hint toggles the tip; Read aloud reads the question and its choices in on-screen order
+    if (e.target.classList.contains("tip")) { const h = e.target.closest("li").querySelector(".hint"); h.hidden = !h.hidden; return; }
     if (!e.target.classList.contains("say") || !window.speechSynthesis) return;
     const li = e.target.closest("li");
     const text = li.querySelector("legend").textContent + ". " +
